@@ -1,0 +1,76 @@
+<table id="Scorematrix" class="score-matrix">
+  <tr class="head">
+    <td class="red" colspan="2">RED</td>
+    <td class="PointLines">Tower</td>
+    <td class="blue" colspan="2">BLUE</td>
+  </tr>
+  <tr class="sub">
+    <td class="red">Points</td>
+    <td class="red">Value</td>
+    <td class="PointLines">Auto</td>
+    <td class="blue">Value</td>
+    <td class="blue">Points</td>
+  </tr>
+  <tr>
+    <td id="redAutoL1Score" class="red">0</td>
+    <td id="redAutoL1Value" class="red">0</td>
+    <td class="PointLines">Level 1</td>
+    <td id="blueautoL1Value" class="blue">0</td>
+    <td id="blueautoL1Score" class="blue">0</td>
+  </tr>
+  <tr class="section">
+    <td class="red" colspan="2"></td>
+    <td class="PointLines">TeleOp</td>
+    <td class="blue" colspan="2"></td>
+  </tr>
+  <tr>
+    <td id="REDTeleL1Score" class="red">0</td>
+    <td id="REDTeleL1Value" class="red">0</td>
+    <td class="PointLines">Level 1</td>
+    <td id="blueTeleL1Value" class="blue">0</td>
+    <td id="blueTeleL1Score" class="blue">0</td>
+  </tr>
+  <tr>
+    <td id="REDTeleL2Score" class="red">0</td>
+    <td id="REDTeleL2Value" class="red">0</td>
+    <td class="PointLines">Level 2</td>
+    <td id="blueTeleL2Value" class="blue">0</td>
+    <td id="blueTeleL2Score" class="blue">0</td>
+  </tr>
+  <tr>
+    <td id="REDTeleL3Score" class="red">0</td>
+    <td id="REDTeleL3Value" class="red">0</td>
+    <td class="PointLines">Level 3</td>
+    <td id="blueTeleL3Value" class="blue">0</td>
+    <td id="blueTeleL3Score" class="blue">0</td>
+  </tr>
+  <tr>
+    <td id="REDFuelScore" class="red">0</td>
+    <td class="red"></td>
+    <td class="PointLines">Fuel</td>
+    <td class="blue"></td>
+    <td id="blueFuelScore" class="blue">0</td>
+  </tr>
+  <tr>
+    <td id="redFoulScore" class="red">0</td>
+    <td id="redFoulValue" class="red">0</td>
+    <td class="PointLines">Fouls</td>
+    <td id="blueFoulvalue" class="blue">0</td>
+    <td id="blueFoulScore" class="blue">0</td>
+  </tr>
+  <tr>
+    <td id="redTFoulScore" class="red">0</td>
+    <td id="redTFoulValue" class="red">0</td>
+    <td class="PointLines">Tech Fouls</td>
+    <td id="blueTFoulvalue" class="blue">0</td>
+    <td id="blueTFoulScore" class="blue">0</td>
+  </tr>
+  <tr class="total">
+    <td id="REDtotalScore" class="red">0</td>
+    <td class="red"></td>
+    <td class="PointLines">Total</td>
+    <td class="blue"></td>
+    <td id="blueTotalScore" class="blue">0</td>
+  </tr>
+$(if ($data.ShowArenaState) { '<tr class=state><td></td><td class=PointLines>Arena State</td><td id=arenaState class=PointLines>ERR</td><td class=PointLines></td><td></td></tr>' })
+</table>

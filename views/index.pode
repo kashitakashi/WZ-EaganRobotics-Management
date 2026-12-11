@@ -1,40 +1,59 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="/styles/style.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Home' })
 </head>
 <body>
-<div id="mainview">
-    <table>
-        <tr>
-        <td> <a href="./music"> Music Control</a></td>
-        </tr>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Week Zero Management</h1>
+        <p>Field, scoring, audio and display control</p>
+    </div>
 
-        <tr>
-        <td> <a href="./arena/Audiance/game">Audiance Overlay</a></td>
-        </tr>
-        <tr>
-        <td> <a href="./arena/Audiance/AudioPlayback">Game Audio Playback</a></td>
-        </tr>
-        <tr>
-        <td> <a href="./arena/Announcer">Announcer</a></td>
-        </tr>
-        <tr>
-        <td> <a href="./arena/scorekeeper">Scorekeeper</a></td>
-        </tr>
-        <tr>
-        <td> <a href="./arena/points">ScoreDashboard</a></td>
-        </tr>
-        
-        
-        
-        <tr>
-        <td> <a href="./OBS">OBS Control</a></td>
-        </tr>
-        <tr>
-        <td> <a href="./api/home">Workstations List</a></td>
-        </tr>
-    </table>
-</div>
+    <section class="tile-section">
+        <h3>Match</h3>
+        <div class="tiles">
+            <a class="tile" href="/arena/scorekeeper"><strong>Scorekeeper</strong><small>Tower levels, fouls and live score matrix</small></a>
+            <a class="tile" href="/arena/Announcer"><strong>Announcer</strong><small>Read-only live score breakdown</small></a>
+            <a class="tile" href="/arena/Test"><strong>Test Arena</strong><small>Test mode, manual points and match sounds</small></a>
+        </div>
+    </section>
+
+    <section class="tile-section">
+        <h3>Field</h3>
+        <div class="tiles">
+            <a class="tile" href="/arena/stack"><strong>Stack Lights</strong><small>Drive each stack light on, blink or off</small></a>
+            <a class="tile" href="/api/arena/Stack/config"><strong>Stack Light Setup</strong><small>SCC addresses, ports and phoned-home devices</small></a>
+            <a class="tile" href="/arena/rules"><strong>Rule Maker</strong><small>Add a rule to the foul list</small></a>
+        </div>
+    </section>
+
+    <section class="tile-section">
+        <h3>Audio</h3>
+        <div class="tiles">
+            <a class="tile" href="/music"><strong>Music Control</strong><small>Switch playlists and pick crowd rally songs</small></a>
+            <a class="tile" href="/arena/Audiance/AudioPlayback"><strong>Game Audio Playback</strong><small>Open on the sound machine to play match sounds</small></a>
+        </div>
+    </section>
+
+    <section class="tile-section">
+        <h3>Displays (open full screen)</h3>
+        <div class="tiles">
+            <a class="tile display" href="/arena/Audiance/game" target="_blank"><strong>Audience Overlay</strong><small>Green-screen score bug for the stream</small></a>
+            <a class="tile display" href="/arena/final" target="_blank"><strong>Fullscreen Display</strong><small>Audience score screen with hub shift arrows</small></a>
+        </div>
+    </section>
+
+    <section class="tile-section">
+        <h3>System</h3>
+        <div class="tiles">
+            <a class="tile tool" href="/setup"><strong>Music Player Setup</strong><small>Beefweb and VirtualDJ addresses</small></a>
+            <a class="tile tool" href="/nexus"><strong>Nexus</strong><small>Nexus API key and event key</small></a>
+            <a class="tile tool" href="/arena/wstest"><strong>WebSocket Test</strong><small>Broadcast a test message to connected clients</small></a>
+            <a class="tile tool" href="/arena/log"><strong>Logs</strong><small>Browse server log files</small></a>
+        </div>
+    </section>
+</main>
 </body>
 </html>

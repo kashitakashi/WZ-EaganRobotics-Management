@@ -1,91 +1,19 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="/styles/style.css" />
-    <link rel="stylesheet" href="/styles/scorekeeper.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-    <script src="/js/scorekeeper.js"></script></head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Announcer' })
+    <script src="/js/scorekeeper.js"></script>
+</head>
 <body>
-<div id="mainview">
-
-</div>
-<div id="ScoreStats">
-<table id="Scorematrix">
-  <tr>
-    <td class="red" colspan="2">RED</td>
-    <td class="PointLines">Tower</td>
-    <td class="blue" colspan="2">Blue</td>
-  </tr>
-  <tr>
-    <td class="red">Points</td>
-    <td class="red">Value</td>
-     <td class="PointLines">Auto</td>
-     <td class="blue">Value</td>
-     <td class="blue">Points</td>
-     </tr>
-  <tr>
-    <td id="redAutoL1Score" class="red">0</td>
-    <td id="redAutoL1Value" class="red">0</td>
-    <td class="PointLines"> Level 1</td>
-    <td id="blueautoL1Value" class="blue">0</td>
-    <td id="blueautoL1Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td class="red" colspan="2"></td>
-    <td class="PointLines">TeleOp</td>
-    <td class="blue" colspan="2"></td>
-  </tr>
-  <tr>
-    <td id="REDTeleL1Score" class="red">0</td>
-    <td id="REDTeleL1Value" class="red">0</td>
-    <td class="PointLines"> Level 1</td>
-    <td id="blueTeleL1Value" class="blue">0</td>
-    <td id="blueTeleL1Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDTeleL2Score" class="red">0</td>
-    <td id="REDTeleL2Value" class="red">0</td>
-    <td class="PointLines"> Level 2</td>
-    <td id="blueTeleL2Value" class="blue">0</td>
-    <td id="blueTeleL2Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDTeleL3Score" class="red">0</td>
-    <td id="REDTeleL3Value" class="red">0</td>
-    <td class="PointLines"> Level 3</td>
-    <td id="blueTeleL3Value" class="blue">0</td>
-    <td id="blueTeleL3Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDFuelScore" class="red">0</td>
-    <td class="red"></td>
-    <td class="PointLines">Fuel</td>
-    <td class="blue"></td>
-    <td id="blueFuelScore" class="blue">0</td>
-  </tr>
-    <tr>
-    <td id="redFoulScore" class="red">0</td>
-    <td id="redFoulValue" class="red">0</td>
-    <td class="PointLines">Fouls</td>
-    <td id="blueFoulvalue" class="blue">0</td>
-    <td id="blueFoulScore" class="blue">0</td>
-  </tr>
-      <tr>
-    <td id="redTFoulScore" class="red">0</td>
-    <td id="redTFoulValue" class="red">0</td>
-    <td class="PointLines" class="blue">Tech Fouls</td>
-    <td id="blueTFoulvalue" class="blue">0</td>
-    <td id="blueTFoulScore" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDtotalScore"class="red">0</td>
-       <td class="red"></td>
-    <td class="PointLines">Total</td>
-        <td class="blue"></td>
-    <td id="blueTotalScore" class="blue">0</td>
-  </tr>
-</table>
-
-</div>
-
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+  <div class="page-header">
+    <h1>Announcer</h1>
+    <p>Live score breakdown, refreshed every second</p>
+  </div>
+  <div class="card" id="ScoreStats" style="max-width: 1100px; margin: 0 auto;">
+$(Use-PodePartialView -Path 'shared/scorematrix')
+  </div>
+</main>
 </body>
 </html>

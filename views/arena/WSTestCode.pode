@@ -1,16 +1,23 @@
-<html>
-    <head>
-        <title>WebSockets</title>
-        <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
-        <script type="text/javascript" src="/js/WSAudio.js"></script>
-    </head>
-    <body>
-        <p>Clicking submit will broadcast the message to all connected clients</p>
-        <form id='bc-form'>
-            <input type='text' name='message' placeholder='Enter any random text' />
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'WebSocket Test' })
+    <script type="text/javascript" src="/js/WSAudio.js"></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>WebSocket Test</h1>
+    </div>
+    <div class="card" style="max-width: 720px;">
+        <p class="note">Clicking Broadcast sends the message to every connected client.</p>
+        <form id='bc-form' class="toolbar">
+            <input type='text' name='message' placeholder='Enter any random text' style="flex: 1;" />
             <input type='submit' value='Broadcast!' />
         </form>
-
         <div id='messages'></div>
-    </body>
+    </div>
+</main>
+</body>
 </html>

@@ -45,17 +45,6 @@
         }
         catch {
             Write-Podehost "Error with playlist capture navigate to http://$podeserver/setup to setup player"
-            Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
-                if ($webevent.method -eq "post") {
-                    Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
-                        $playerconfig = @{"MusicPlayerIP" = $webevent.data.MusicPlayerIP;"MusicPort" = $webevent.data.MusicPort; "DJIP" = $webevent.data.DJIP;}
-                        Set-PodeState -Name "PlayerConfig" -Value $playerconfig
-                        ConvertTo-Json $playerconfig | Out-File "./data/config.json"
-                    }
-                    Save-PodeState -Path './data/state.json'
-                    }
-                Write-PodeViewResponse -Path "setup"
-                }
             }
         $PlayerIndex = @{}
         foreach ($player in $playlistIDs.playlists){
@@ -73,6 +62,19 @@
         }    
     }
     Add-PodeRoute -Method get -Path "/" -ScriptBlock{Write-PodeViewResponse -Path "index"}
+    # Music player setup page, always available so it can be reached from the menu
+    Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
+        if ($webevent.method -eq "post") {
+            Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
+                $playerconfig = @{"MusicPlayerIP" = $webevent.data.MusicPlayerIP;"MusicPort" = $webevent.data.MusicPort; "DJIP" = $webevent.data.DJIP;}
+                Set-PodeState -Name "PlayerConfig" -Value $playerconfig
+                ConvertTo-Json $playerconfig | Out-File "./data/config.json"
+            }
+            Save-PodeState -Path './data/state.json'
+            }
+        Write-PodeViewResponse -Path "setup"
+        }
+    Add-PodeRoute -Method get -Path "/nexus" -ScriptBlock {Write-PodeViewResponse -Path "Nexusconfig"}
 
     Add-PodeRouteGroup -Path "/arena" -Routes {
         Add-PodeRoute -Method Get -Path "/scorekeeper" -ScriptBlock {Write-PodeViewResponse -Path "arena/Scorekeeper"}
@@ -85,6 +87,8 @@
             Add-PodeRoute -Path "/AudioPlayback" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "arena/soundplayer"}
         }
         Add-PodeRoute -Method get -Path "/stack" -ScriptBlock {Write-PodeViewResponse -Path "arena/stacklightTest"}
+        Add-PodeRoute -Method get -Path "/rules" -ScriptBlock {Write-PodeViewResponse -Path "arena/ruleMaker"}
+        Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "arena/WSTestCode"}
 
         Add-PodeRoute -Method get -Path "/log" -scriptblock {Write-PodeDirectoryResponse -Path "./log"} 
         add-podeRoute -method get -Path "/log/:filename" -ScriptBlock{#need to debug on why this errors out

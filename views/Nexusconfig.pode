@@ -1,27 +1,30 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-    <link rel="stylesheet" href="style.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Nexus' })
 </head>
 <body>
-<div id="mainview">
-<form action="./post" id="NexusConfig" method="post">
-<h2>Manual add</h2>
-    <div class="form-row'>
-        <label for="APIKEY">API Key</label>
-        <input type="text" class="input-text input-text-block" id="APIKEY" name="APIKEY"/>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Nexus</h1>
+        <p>API key and event key for the Nexus link</p>
     </div>
-    <div class="form-row'>
-        <label for="EventKey">EventKey</label>
-        <input type="text" class="input-text input-text-block" id="EventKey" name="EventKey"/>
+    <div class="card">
+        <form action="./post" id="NexusConfig" method="post" class="form">
+            <div class="form-row">
+                <label for="APIKEY">API Key</label>
+                <input type="text" id="APIKEY" name="APIKEY" />
+            </div>
+            <div class="form-row">
+                <label for="EventKey">Event Key</label>
+                <input type="text" id="EventKey" name="EventKey" />
+            </div>
+            <div class="form-row">
+                <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
+            </div>
+        </form>
     </div>
-    <div class="form-row mx-auto">
-        <input type="submit" class="btn-submit" id="btn-submit" />
-    </div>
-
-
-</form>
-</div>
+</main>
 </body>
 </html>

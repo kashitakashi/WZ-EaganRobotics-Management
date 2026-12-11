@@ -1,31 +1,36 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-    <link rel="stylesheet" href="style.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Music Player Setup' })
 </head>
 <body>
-<div id="mainview">
-<form action="./setup" id="Playerconfig" method="post">
-<h2>Manual add</h2>
-    <div class="form-row'>
-        <label for="MusicPlayerIP">Music Player IP</label>
-        <input type="text" class="input-text input-text-block" id="MusicPlayerIP" name="MusicPlayerIP"/>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Music Player Setup</h1>
+        <p>Where the server finds foobar2000 (Beefweb) and VirtualDJ</p>
     </div>
-    <div class="form-row'>
-        <label for="MusicPort">MusicPort</label>
-        <input type="text" class="input-text input-text-block" id="MusicPort" name="MusicPort"/>
+    <div class="card">
+        <form action="/setup" id="Playerconfig" method="post" class="form">
+            <div class="form-row split">
+                <div>
+                    <label for="MusicPlayerIP">Music Player IP</label>
+                    <input type="text" id="MusicPlayerIP" name="MusicPlayerIP" placeholder="localhost" />
+                </div>
+                <div>
+                    <label for="MusicPort">Music Port</label>
+                    <input type="text" id="MusicPort" name="MusicPort" placeholder="8880" />
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="DJIP">VirtualDJ IP</label>
+                <input type="text" id="DJIP" name="DJIP" />
+            </div>
+            <div class="form-row">
+                <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
+            </div>
+        </form>
     </div>
-        <div class="form-row'>
-        <label for="DJIP">DJIP</label>
-        <input type="text" class="input-text input-text-block" id="DJIP" name="DJIP"/>
-    </div>
-    <div class="form-row mx-auto">
-        <input type="submit" class="btn-submit" id="btn-submit" />
-    </div>
-
-
-</form>
-</div>
+</main>
 </body>
 </html>
