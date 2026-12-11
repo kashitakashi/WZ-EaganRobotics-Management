@@ -1,6 +1,11 @@
 {
             
-            $PlayerConfig = get-content -Path ./data/config.json | ConvertFrom-Json
+            if (Test-Path -Path ./data/config.json) {
+                $PlayerConfig = get-content -Path ./data/config.json | ConvertFrom-Json
+            } else {
+                #same local-mode default the music module uses at startup
+                $PlayerConfig = [pscustomobject]@{"MusicPlayerIP" = "localhost"; "MusicPort" = "8880"; "DJIP" = "localhost"}
+            }
             $apiIPPort = $playerconfig.MusicPlayerIP + ":" + $playerconfig.MusicPort
             $VDJIP = $playerconfig.DJIP
 

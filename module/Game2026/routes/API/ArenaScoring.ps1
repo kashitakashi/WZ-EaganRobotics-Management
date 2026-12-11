@@ -13,9 +13,9 @@
             $time = Get-PodeState -name "FMSArenatimer" | ConvertFrom-Json 
             if ($time.data.MatchState -eq 3) {
                 $mode = "auto"
-            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -lt 130)) {
+            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -lt ($gametiming.endshift4 + $gametiming.pause))) {
                 $mode = "tele"
-            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -ge 130)) {
+            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -ge ($gametiming.endshift4 + $gametiming.pause))) {
                 $mode = "end"
             }elseif($arenaGlobalState.TestMode){
                 $mode = "test"

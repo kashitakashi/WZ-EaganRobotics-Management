@@ -13,11 +13,12 @@
             }
             if($webevent.data.value -match "False"){
                 $time = Get-PodeState -name "FMSArenatimer" | ConvertFrom-Json 
+                $gametiming = Get-Content -Path ./module/Game2026/config/gametiming.json | ConvertFrom-Json
             if ($time.data.MatchState -eq 3) {
                 $currentpoints.Mode  = "auto"
-            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -lt 130)) {
+            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -lt ($gametiming.endshift4 + $gametiming.pause))) {
                 $currentpoints.Mode  = "tele"
-            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -ge 130)) {
+            }elseif (($time.data.MatchState -eq 5) -and($time.data.MatchTimeSec -ge ($gametiming.endshift4 + $gametiming.pause))) {
                 $currentpoints.Mode  = "end"
             }
             else{

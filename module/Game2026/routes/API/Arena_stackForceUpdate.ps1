@@ -6,6 +6,9 @@
         $shifttiming = get-podestate -Name "Shifttiming"
         $time = Get-PodeState -name "timerData"
         $gametiming = Get-Content -Path ./module/Game2026/config/gametiming.json | ConvertFrom-Json
+        $gameSec = $time.MatchTimeSec
+        if ($gameSec -ge ($gametiming.autoend + $gametiming.pause)) {$gameSec = $gameSec - $gametiming.pause}
+        elseif ($gameSec -ge $gametiming.autoend) {$gameSec = $gametiming.autoend}
 
 
         $shifttiming = get-podestate -Name "Shifttiming"
@@ -22,7 +25,7 @@
             }                    
         }
         #from Start of match to the transtion end
-        if (($time.MatchTimeSec -GT 0) -and ($time.MatchTimeSec -lT ($gametiming.transtionshiftend))) { 
+        if (($gameSec -GT 0) -and ($gameSec -lT ($gametiming.transtionshiftend))) { 
             if($StackStateMiddle.mappings.hub_red  -notmatch "on"){
                 Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on") -Method Post
                 Write-host "Red hubs On for Start of match"
@@ -37,7 +40,7 @@
         }
         #end of from Start
         #from Transtionend to 3 second before end of first Shift
-        if (($time.MatchTimeSec -ge ($gametiming.transtionshiftend)) -and ($time.MatchTimeSec -lT ($gametiming.endshift1Warn))) {
+        if (($gameSec -ge ($gametiming.transtionshiftend)) -and ($gameSec -lT ($gametiming.endshift1Warn))) {
             if ($shifttiming.shift1 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -68,7 +71,7 @@
 
         #end of block
         #3 Second before End First Shift to end of first shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift1Warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift1))) {
+        if (($gameSec -ge ($gametiming.endshift1Warn)) -and ($gameSec -lT ($gametiming.endshift1))) {
             if ($shifttiming.shift1 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -100,7 +103,7 @@
             }
             
         }# End First Shift to  three sec before end of 2nd shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift1)) -and ($time.MatchTimeSec -lT ($gametiming.endshift2warn ))) {
+        if (($gameSec -ge ($gametiming.endshift1)) -and ($gameSec -lT ($gametiming.endshift2warn ))) {
             if ($shifttiming.shift2 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -128,7 +131,7 @@
             }
             
         }#3 Second before End of 2nd Shift to end of 2nd shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift2warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift2))) {
+        if (($gameSec -ge ($gametiming.endshift2warn)) -and ($gameSec -lT ($gametiming.endshift2))) {
             if ($shifttiming.shift2 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -154,7 +157,7 @@
             }
             
         }# End 2rd Shift to  three sec before end of 3nd shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift2)) -and ($time.MatchTimeSec -lT ($gametiming.endshift3warn))) {
+        if (($gameSec -ge ($gametiming.endshift2)) -and ($gameSec -lT ($gametiming.endshift3warn))) {
             if ($shifttiming.shift3 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -180,7 +183,7 @@
             }
             
         }#3 Second before End 3rd Shift to end of 3rd shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift3warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift3))) {
+        if (($gameSec -ge ($gametiming.endshift3warn)) -and ($gameSec -lT ($gametiming.endshift3))) {
             if ($shifttiming.shift3 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
@@ -206,7 +209,7 @@
             }
             
         }# End 3rd Shift to  4th shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift3)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4warn))) {
+        if (($gameSec -ge ($gametiming.endshift3)) -and ($gameSec -lT ($gametiming.endshift4warn))) {
             if ($shifttiming.shift4 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
@@ -225,7 +228,7 @@
             }
         }
         #3 seconds before end of 4th shift to end of 4th shift
-        if (($time.MatchTimeSec -ge ($gametiming.endshift4warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4))) {
+        if (($gameSec -ge ($gametiming.endshift4warn)) -and ($gameSec -lT ($gametiming.endshift4))) {
             if ($shifttiming.shift4 -match "blue"){
                 if($StackStateMiddle.mappings.hub_red -notmatch "off"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
@@ -243,7 +246,7 @@
                 }
             }
         }
-        if (($time.MatchTimeSec -ge ($gametiming.endshift4))) {
+        if (($gameSec -ge ($gametiming.endshift4))) {
             if($StackStateMiddle.mappings.hub_red  -notmatch "on"){
                 Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on" ) -Method Post
                 #Code to enable both hubs for auto
