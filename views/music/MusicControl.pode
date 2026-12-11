@@ -1,27 +1,36 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <link rel="stylesheet" href="/styles/style.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Music Control' })
     <script type="application/javascript" src="/js/MusicControl.js"></script>
-
 </head>
 <body>
-<div id="mainview">
-    <table>
-        <tr>
-            <td><button type="button" id="WalkIn" onclick="PlaylistChange(this.id)">WalkIn Playlist</button></td>
-            <td><button type="button" id="Inbetween" onclick="PlaylistChange(this.id)">Inbetween Playlist</button></td>
-            <td><button type="button" id="Startup" onclick="PlaylistChange(this.id)">Game Startup Playlist</button></td>
-            <td><button type="button" id="TeamIntro" onclick="PlaylistChange(this.id)">Team Intro Playlist</button></td>
-            <td><button type="button" id="Gameon" onclick="PlaylistChange(this.id)">Game On Playlist</button></td>
-            <td><button type="button" id="CrowdRally" onclick="PlaylistChange(this.id)">Crowd Rally Playlist</button></td>
-            <td><button type="button" id="WalkOut" onclick="PlaylistChange(this.id)">Walkout Playlist</button></td>
-            <td><button type="button" id="PauseAll" onclick="PlaylistChange(this.id)">Stop all Music</button></td>
-        </tr>
-    </table>
-    <button type="button" id="CrowdRally" onclick="PlaylistChange(this.id)">Play Selected Crowd Rally Song</button>
-<form id="RallyList"><label for="SongChoice">Choose a Rally Song:</label><br/>
-<select id="SongChoice" name="SongChoice" size="32">
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Music Control</h1>
+        <p>Switch the arena playlist or cue a crowd rally song</p>
+    </div>
+    <div class="music-layout">
+        <div class="card">
+            <h3>Playlists</h3>
+            <div class="playlist-buttons">
+                <button type="button" id="WalkIn" onclick="PlaylistChange(this.id)">Walk In</button>
+                <button type="button" id="Inbetween" onclick="PlaylistChange(this.id)">In Between</button>
+                <button type="button" id="Startup" onclick="PlaylistChange(this.id)">Game Startup</button>
+                <button type="button" id="TeamIntro" onclick="PlaylistChange(this.id)">Team Intro</button>
+                <button type="button" id="Gameon" onclick="PlaylistChange(this.id)">Game On</button>
+                <button type="button" id="CrowdRally" onclick="PlaylistChange(this.id)">Crowd Rally</button>
+                <button type="button" id="WalkOut" onclick="PlaylistChange(this.id)">Walk Out</button>
+                <button type="button" id="PauseAll" class="btn-danger" onclick="PlaylistChange(this.id)">Stop All Music</button>
+            </div>
+        </div>
+        <div class="card">
+            <h3>Crowd Rally</h3>
+            <form id="RallyList" class="form" style="max-width: none;" onsubmit="return false;">
+                <div class="form-row">
+                    <label for="SongChoice">Choose a rally song</label>
+<select id="SongChoice" name="SongChoice" size="16">
 
 $($Xindex = 0;
     foreach ($line in $data.payload){
@@ -29,11 +38,14 @@ $($Xindex = 0;
 $Xindex++;
 })
 
-</select></form>
-
-
-
-    
-</div>
+</select>
+                </div>
+                <div class="form-row">
+                    <button type="button" id="CrowdRally" onclick="PlaylistChange(this.id)">Play Selected Crowd Rally Song</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
 </body>
 </html>

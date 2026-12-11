@@ -76,6 +76,7 @@
     }else{write-debug "Setting for Websocket is disabled skipping WS connection"}
 
     Add-PodeRoute -Method get -Path "/" -ScriptBlock{Write-PodeViewResponse -Path "index"}
+    Add-PodeRoute -Method get -Path "/nexus" -ScriptBlock {Write-PodeViewResponse -Path "Nexusconfig"}
     Add-PodeRouteGroup -path "/pode" -Routes{
                 Add-PodeRoute -Method Get -Path "/update" -ScriptBlock {
             $response = (git pull)

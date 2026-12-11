@@ -1,5 +1,7 @@
 <html>
 <head>
+    <title>Audience Overlay | WZ Management</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="stylesheet" type="text/css" href="/styles/AudianceGame.css" />
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="/js/AudienceGame.js"></script>

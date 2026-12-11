@@ -1,251 +1,180 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-    <link rel="stylesheet" href="/styles/style.css" />
-    <link rel="stylesheet" href="/styles/stacklightTest.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Stack Lights' })
     <script src="/js/stacklightTest.js"></script>
-
- 
 </head>
 <body>
-<div id="mainview">
-<div id="blueContainer">
-<table id="blueSCCTable">
-  <tr><td colspan="3">BLUE p1</td></tr>
-  <tr>  
-    <td><button id="Bluep1on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep1Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep1off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">BLUE p2</td></tr>
-  <tr>  
-    <td><button id="Bluep2on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep2Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep2off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">BLUE p3</td></tr>
-  <tr>  
-    <td><button id="Bluep3on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep3Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep3off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">BLUE p4</td></tr>
-  <tr>  
-    <td><button id="Bluep4on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep4Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep4off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">BLUE p5</td></tr>
-  <tr>  
-    <td><button id="Bluep5on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep5Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep5off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">BLUE p6</td></tr>
-  <tr>  
-    <td><button id="Bluep6on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep6Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep6off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">BLUE p7</td></tr>
-  <tr>  
-    <td><button id="Bluep7on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep7Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep7off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">BLUE p7</td></tr>
-  <tr>  
-    <td><button id="Bluep8on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="Bluep8Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="Bluep8off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-  </table>
-</div>
-
-<div id="redContainer">
-<table id="redSCCTable">
-  <tr><td colspan="3">red p1</td></tr>
-  <tr>  
-    <td><button id="redp1on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp1Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp1off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">red p2</td></tr>
-  <tr>  
-    <td><button id="redp2on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp2Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp2off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">red p3</td></tr>
-  <tr>  
-    <td><button id="redp3on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp3Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp3off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">red p4</td></tr>
-  <tr>  
-    <td><button id="redp4on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp4Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp4off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">red p5</td></tr>
-  <tr>  
-    <td><button id="redp5on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp5Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp5off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">red p6</td></tr>
-  <tr>  
-    <td><button id="redp6on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp6Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp6off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">red p7</td></tr>
-  <tr>  
-    <td><button id="redp7on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp7Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp7off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">red p7</td></tr>
-  <tr>  
-    <td><button id="redp8on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="redp8Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="redp8off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-  </table>
-</div>
-<div id="centerContainer">
-<table id="centerSCCTable">
-  <tr><td colspan="3">center p1</td></tr>
-  <tr>  
-    <td><button id="centerp1on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp1Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp1off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">center p2</td></tr>
-  <tr>  
-    <td><button id="centerp2on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp2Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp2off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-    <tr><td colspan="3">center p3</td></tr>
-  <tr>  
-    <td><button id="centerp3on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp3Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp3off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">center p4</td></tr>
-  <tr>  
-    <td><button id="centerp4on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp4Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp4off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">center p5</td></tr>
-  <tr>  
-    <td><button id="centerp5on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp5Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp5off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">center p6</td></tr>
-  <tr>  
-    <td><button id="centerp6on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp6Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp6off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-        <tr><td colspan="3">center p7</td></tr>
-  <tr>  
-    <td><button id="centerp7on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp7Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp7off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-      <tr><td colspan="3">center p7</td></tr>
-  <tr>  
-    <td><button id="centerp8on" type="button" onclick="setstack(this.id)">on</button></td>
-    <td><button id="centerp8Blink" type="button" onclick="setstack(this.id)">blink</button></td>
-    <td><button id="centerp8off" type="button" onclick="setstack(this.id)">off</button></td>
-  </tr>
-  </table>
-</div>
-
-<div id="ScoreStats">
-<table id="Scorematrix">
-  <tr>
-    <td class="red" colspan="2">RED</td>
-    <td class="PointLines">Tower</td>
-    <td class="blue" colspan="2">Blue</td>
-  </tr>
-  <tr>
-    <td class="red">Points</td>
-    <td class="red">Value</td>
-     <td class="PointLines">Auto</td>
-     <td class="blue">Value</td>
-     <td class="blue">Points</td>
-     </tr>
-  <tr>
-    <td id="redAutoL1Score" class="red">0</td>
-    <td id="redAutoL1Value" class="red">0</td>
-    <td class="PointLines"> Level 1</td>
-    <td id="blueautoL1Value" class="blue">0</td>
-    <td id="blueautoL1Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td class="red" colspan="2"></td>
-    <td class="PointLines">TeleOp</td>
-    <td class="blue" colspan="2"></td>
-  </tr>
-  <tr>
-    <td id="REDTeleL1Score" class="red">0</td>
-    <td id="REDTeleL1Value" class="red">0</td>
-    <td class="PointLines"> Level 1</td>
-    <td id="blueTeleL1Value" class="blue">0</td>
-    <td id="blueTeleL1Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDTeleL2Score" class="red">0</td>
-    <td id="REDTeleL2Value" class="red">0</td>
-    <td class="PointLines"> Level 2</td>
-    <td id="blueTeleL2Value" class="blue">0</td>
-    <td id="blueTeleL2Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDTeleL3Score" class="red">0</td>
-    <td id="REDTeleL3Value" class="red">0</td>
-    <td class="PointLines"> Level 3</td>
-    <td id="blueTeleL3Value" class="blue">0</td>
-    <td id="blueTeleL3Score" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDFuelScore" class="red">0</td>
-    <td class="red"></td>
-    <td class="PointLines">Fuel</td>
-    <td class="blue"></td>
-    <td id="blueFuelScore" class="blue">0</td>
-  </tr>
-    <tr>
-    <td id="redFoulScore" class="red">0</td>
-    <td id="redFoulValue" class="red">0</td>
-    <td class="PointLines">Fouls</td>
-    <td id="blueFoulvalue" class="blue">0</td>
-    <td id="blueFoulScore" class="blue">0</td>
-  </tr>
-      <tr>
-    <td id="redTFoulScore" class="red">0</td>
-    <td id="redTFoulValue" class="red">0</td>
-    <td class="PointLines" class="blue">Tech Fouls</td>
-    <td id="blueTFoulvalue" class="blue">0</td>
-    <td id="blueTFoulScore" class="blue">0</td>
-  </tr>
-  <tr>
-    <td id="REDtotalScore"class="red">0</td>
-       <td class="red"></td>
-    <td class="PointLines">Total</td>
-        <td class="blue"></td>
-    <td id="blueTotalScore" class="blue">0</td>
-  </tr>
-</table>
-</div>
-
-</div>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+  <div class="page-header">
+    <h1>Stack Lights</h1>
+    <p>Drive each stack light output on, blinking or off</p>
+  </div>
+  <div class="stack-layout">
+    <div class="alliance blue" id="blueContainer">
+      <h2>Blue SCC</h2>
+      <table id="blueSCCTable">
+        <tr><td colspan="3">Blue P1</td></tr>
+        <tr>
+          <td><button id="Bluep1on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep1Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep1off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P2</td></tr>
+        <tr>
+          <td><button id="Bluep2on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep2Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep2off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P3</td></tr>
+        <tr>
+          <td><button id="Bluep3on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep3Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep3off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P4</td></tr>
+        <tr>
+          <td><button id="Bluep4on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep4Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep4off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P5</td></tr>
+        <tr>
+          <td><button id="Bluep5on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep5Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep5off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P6</td></tr>
+        <tr>
+          <td><button id="Bluep6on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep6Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep6off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P7</td></tr>
+        <tr>
+          <td><button id="Bluep7on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep7Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep7off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Blue P8</td></tr>
+        <tr>
+          <td><button id="Bluep8on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="Bluep8Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="Bluep8off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+      </table>
+    </div>
+    <div class="alliance red" id="redContainer">
+      <h2>Red SCC</h2>
+      <table id="redSCCTable">
+        <tr><td colspan="3">Red P1</td></tr>
+        <tr>
+          <td><button id="redp1on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp1Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp1off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P2</td></tr>
+        <tr>
+          <td><button id="redp2on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp2Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp2off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P3</td></tr>
+        <tr>
+          <td><button id="redp3on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp3Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp3off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P4</td></tr>
+        <tr>
+          <td><button id="redp4on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp4Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp4off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P5</td></tr>
+        <tr>
+          <td><button id="redp5on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp5Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp5off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P6</td></tr>
+        <tr>
+          <td><button id="redp6on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp6Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp6off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P7</td></tr>
+        <tr>
+          <td><button id="redp7on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp7Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp7off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Red P8</td></tr>
+        <tr>
+          <td><button id="redp8on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="redp8Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="redp8off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+      </table>
+    </div>
+    <div class="alliance center" id="centerContainer">
+      <h2>Center Stack</h2>
+      <table id="centerSCCTable">
+        <tr><td colspan="3">Center P1</td></tr>
+        <tr>
+          <td><button id="centerp1on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp1Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp1off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P2</td></tr>
+        <tr>
+          <td><button id="centerp2on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp2Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp2off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P3</td></tr>
+        <tr>
+          <td><button id="centerp3on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp3Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp3off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P4</td></tr>
+        <tr>
+          <td><button id="centerp4on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp4Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp4off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P5</td></tr>
+        <tr>
+          <td><button id="centerp5on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp5Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp5off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P6</td></tr>
+        <tr>
+          <td><button id="centerp6on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp6Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp6off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P7</td></tr>
+        <tr>
+          <td><button id="centerp7on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp7Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp7off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+        <tr><td colspan="3">Center P8</td></tr>
+        <tr>
+          <td><button id="centerp8on" type="button" onclick="setstack(this.id)">On</button></td>
+          <td><button id="centerp8Blink" type="button" onclick="setstack(this.id)">Blink</button></td>
+          <td><button id="centerp8off" type="button" onclick="setstack(this.id)">Off</button></td>
+        </tr>
+      </table>
+    </div>
+    <div class="card center-col" id="ScoreStats">
+$(Use-PodePartialView -Path 'shared/scorematrix')
+    </div>
+  </div>
+</main>
 </body>
 </html>

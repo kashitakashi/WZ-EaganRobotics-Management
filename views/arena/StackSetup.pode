@@ -1,44 +1,62 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-
-    <link rel="stylesheet" href="/style/style.css" />
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Stack Light Setup' })
 </head>
 <body>
-<div id="mainview">
-<form action="/api/arena/Stack/config" id="StacklightConfig" method="post">
-<h2>Manual add</h2>
-    <div class="form-row'>
-        <label for="BlueSCC">BlueSCC</label>
-        <input type="text" class="input-text input-text-block" id="BlueSCCIP" name="BlueSCC" value=$($data.BlueSCC;) />
-        <label for="BlueSCCPort">BlueSCCPort</label>
-        <input type="text" class="input-text input-text-block" id="BlueSCCPort" name="BlueSCCPort" value=$($data.BlueSCCPort;) />
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Stack Light Setup</h1>
+        <p>Addresses and ports for the alliance SCCs and the center stack</p>
     </div>
-    <div class="form-row'>
-        <label for="RedSCC">RedSCC</label>
-        <input type="text" class="input-text input-text-block" id="RedSCCIP" name="RedSCC" value=$($data.RedSCC;) />
-        <label for="RedSCCport">RedSCCport</label>
-        <input type="text" class="input-text input-text-block" id="RedSCCPort" name="RedSCCport" value=$($data.RedSCCport;) />
-    </div>
-        <div class="form-row'>
-        <label for="MiddleStack">MiddleStack</label>
-        <input type="text" class="input-text input-text-block" id="MiddleStackIP" name="MiddleStack" value=$($data.MiddleStack;) />
-        <label for="MiddleStackPort">MiddleStackPort</label>
-        <input type="text" class="input-text input-text-block" id="MiddleStackPort" name="MiddleStackPort" value=$($data.MiddleStackPort;) />
-    </div>
-    <div class="form-row mx-auto">
-        <input type="submit" class="btn-submit" id="btn-submit" />
-    </div>
-
-
-</form>
-<div id="IPListContainer">
-<table id="IPTable">
+    <div class="grid" style="grid-template-columns: minmax(320px, 2fr) minmax(220px, 1fr); align-items: start;">
+        <div class="card">
+            <form action="/api/arena/Stack/config" id="StacklightConfig" method="post" class="form">
+                <div class="form-row split">
+                    <div>
+                        <label for="BlueSCCIP">Blue SCC</label>
+                        <input type="text" id="BlueSCCIP" name="BlueSCC" value="$($data.BlueSCC)" />
+                    </div>
+                    <div>
+                        <label for="BlueSCCPort">Blue SCC Port</label>
+                        <input type="text" id="BlueSCCPort" name="BlueSCCPort" value="$($data.BlueSCCPort)" />
+                    </div>
+                </div>
+                <div class="form-row split">
+                    <div>
+                        <label for="RedSCCIP">Red SCC</label>
+                        <input type="text" id="RedSCCIP" name="RedSCC" value="$($data.RedSCC)" />
+                    </div>
+                    <div>
+                        <label for="RedSCCPort">Red SCC Port</label>
+                        <input type="text" id="RedSCCPort" name="RedSCCport" value="$($data.RedSCCport)" />
+                    </div>
+                </div>
+                <div class="form-row split">
+                    <div>
+                        <label for="MiddleStackIP">Middle Stack</label>
+                        <input type="text" id="MiddleStackIP" name="MiddleStack" value="$($data.MiddleStack)" />
+                    </div>
+                    <div>
+                        <label for="MiddleStackPort">Middle Stack Port</label>
+                        <input type="text" id="MiddleStackPort" name="MiddleStackPort" value="$($data.MiddleStackPort)" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
+                </div>
+            </form>
+        </div>
+        <div class="card" id="IPListContainer">
+            <h2>Phoned-home devices</h2>
+            <table id="IPTable" class="data-table">
  $(foreach ($ip in $data.IPList) {
-                "<tr><td>$($ip)</td><tr>";
+                "<tr><td>$($ip)</td></tr>";
  })
-</table>
-</div>
-</div>
+            </table>
+        </div>
+    </div>
+</main>
 </body>
 </html>

@@ -12,6 +12,8 @@ Add-PodeRouteGroup -Path "/arena" -Routes {
         Add-PodeRoute -Path "/AudioPlayback" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "arena/soundplayer"}
     }
     Add-PodeRoute -Method get -Path "/stack" -ScriptBlock {Write-PodeViewResponse -Path "arena/stacklightTest"}
+    Add-PodeRoute -Method get -Path "/rules" -ScriptBlock {Write-PodeViewResponse -Path "arena/ruleMaker"}
+    Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "arena/WSTestCode"}
 
     Add-PodeRoute -Method get -Path "/log" -scriptblock {Write-PodeDirectoryResponse -Path "./log"}
     add-podeRoute -method get -Path "/log/:filename" -ScriptBlock{#need to debug on why this errors out

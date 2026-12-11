@@ -16,6 +16,19 @@ Add-PodeRouteGroup -Path '/api' -Routes {
     }
 }
 
+# Music player setup page, always registered so the menu link works
+Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
+    if ($webevent.method -eq "post") {
+        Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
+            $playerconfig = @{"MusicPlayerIP" = $webevent.data.MusicPlayerIP;"MusicPort" = $webevent.data.MusicPort; "DJIP" = $webevent.data.DJIP;}
+            Set-PodeState -Name "PlayerConfig" -Value $playerconfig
+            ConvertTo-Json $playerconfig | Out-File "./data/config.json"
+        }
+        Save-PodeState -Path './data/state.json'
+    }
+    Write-PodeViewResponse -Path "setup"
+}
+
 if($serverSettings.Music){
     if (Test-Path -Path "./data/config.json") {
         $playerconfig = Get-Content -Path "./data/config.json" -ErrorAction SilentlyContinue | ConvertFrom-Json
@@ -35,17 +48,6 @@ if($serverSettings.Music){
     }
     catch {
         Write-Podehost "Error with playlist capture navigate to http://$podeserver/setup to setup player"
-        Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
-            if ($webevent.method -eq "post") {
-                Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
-                    $playerconfig = @{"MusicPlayerIP" = $webevent.data.MusicPlayerIP;"MusicPort" = $webevent.data.MusicPort; "DJIP" = $webevent.data.DJIP;}
-                    Set-PodeState -Name "PlayerConfig" -Value $playerconfig
-                    ConvertTo-Json $playerconfig | Out-File "./data/config.json"
-                }
-                Save-PodeState -Path './data/state.json'
-            }
-            Write-PodeViewResponse -Path "setup"
-        }
     }
     $PlayerIndex = @{}
     foreach ($player in $playlistIDs.playlists){

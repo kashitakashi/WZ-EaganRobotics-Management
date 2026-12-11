@@ -1,0 +1,56 @@
+<nav class="site-nav" aria-label="Main menu">
+    <a class="site-brand" href="/"><img src="/favicon-32x32.png" alt="" />WZ <span>Management</span></a>
+    <div class="site-menu" id="siteMenu">
+        <div class="menu-group">
+            <a href="/">Home</a>
+        </div>
+        <div class="menu-group">
+            <span class="menu-label">Match</span>
+            <a href="/arena/scorekeeper">Scorekeeper</a>
+            <a href="/arena/Announcer">Announcer</a>
+            <a href="/arena/Test">Test Arena</a>
+        </div>
+        <div class="menu-group">
+            <span class="menu-label">Field</span>
+            <a href="/arena/stack">Stack Lights</a>
+            <a href="/api/arena/Stack/config">Stack Setup</a>
+            <a href="/arena/rules">Rules</a>
+        </div>
+        <div class="menu-group">
+            <span class="menu-label">Audio</span>
+            <a href="/music">Music</a>
+            <a href="/arena/Audiance/AudioPlayback">Game Audio</a>
+        </div>
+        <div class="menu-group">
+            <span class="menu-label">Displays</span>
+            <a href="/arena/Audiance/game" target="_blank">Overlay</a>
+            <a href="/arena/final" target="_blank">Fullscreen</a>
+            <a href="/#stations">Stations</a>
+        </div>
+        <div class="menu-group">
+            <span class="menu-label">System</span>
+            <a href="/setup">Player Setup</a>
+            <a href="/nexus">Nexus</a>
+            <a href="/arena/wstest">WS Test</a>
+            <a href="/arena/log">Logs</a>
+        </div>
+    </div>
+</nav>
+<script>
+(function () {
+    function clean(path) {
+        path = (path || '/').toLowerCase();
+        while (path.length > 1 && path.charAt(path.length - 1) === '/') { path = path.slice(0, -1); }
+        return path;
+    }
+    var here = clean(window.location.pathname);
+    var links = document.querySelectorAll('#siteMenu a');
+    for (var i = 0; i < links.length; i++) {
+        var target = clean(links[i].getAttribute('href'));
+        if (target === here) {
+            links[i].className += ' active';
+            links[i].setAttribute('aria-current', 'page');
+        }
+    }
+})();
+</script>
