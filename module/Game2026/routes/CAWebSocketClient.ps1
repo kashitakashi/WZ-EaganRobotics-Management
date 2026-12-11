@@ -28,8 +28,8 @@
                     $FieldteamStatus = @{"B1"=$false;"B2"=$false;"B3"=$false;"R1"=$false;"R2"=$false;"R3"=$false;}
                     #check for blue 1 ready Status
                     if (($WSJSONPacket.data.AllianceStations.B1.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.B1.Bypass -eq $false)){
+                        $FieldteamStatus.B1 = $true #ready whether or not the light needs changing
                         if ($StackStateBlue.mappings.ds_1 -notmatch "off") {
-                            $FieldteamStatus.B1 = $true
                             $url = "http://"+$StackConfigData.BlueSCC+":"+$StackConfigData.BlueSCCPort +"/set/1/off"
                             Invoke-RestMethod -uri $url -Method Post
                         }
@@ -48,8 +48,8 @@
                     
                     #check for blue 2 ready Status
                     if (($WSJSONPacket.data.AllianceStations.B2.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.B2.Bypass -eq $false)){
+                        $FieldteamStatus.B2 = $true #ready whether or not the light needs changing
                         if ($StackStateBlue.mappings.ds_2 -notmatch "off") {
-                            $FieldteamStatus.B2 = $true
                             $url = "http://"+$StackConfigData.BlueSCC+":"+$StackConfigData.BlueSCCPort +"/set/2/off"
                             Invoke-RestMethod -uri $url -Method Post
                         }
@@ -68,8 +68,8 @@
 
                     #check for blue 3 ready Status
                     if (($WSJSONPacket.data.AllianceStations.B3.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.B3.Bypass -eq $false)){
+                        $FieldteamStatus.B3 = $true #ready whether or not the light needs changing
                         if ($StackStateBlue.mappings.ds_3 -notmatch "off") {
-                            $FieldteamStatus.B3 = $true
                             $url = "http://"+$StackConfigData.BlueSCC+":"+$StackConfigData.BlueSCCPort +"/set/3/off"
                             Invoke-RestMethod -uri $url -Method Post
                         }
@@ -88,8 +88,8 @@
 
                     #check for Red 1 ready Status
                     if (($WSJSONPacket.data.AllianceStations.R1.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.R1.Bypass -eq $false)){
+                        $FieldteamStatus.R1 = $true #ready whether or not the light needs changing
                         if ($StackStateRed.mappings.ds_1 -notmatch "off") {
-                            $FieldteamStatus.R1 = $true
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/1/off") -Method Post
                         }
                     }elseif (($null -eq $WSJSONPacket.data.AllianceStations.R1.DSConn.RobotLinked) -or ($WSJSONPacket.data.AllianceStations.R1.Bypass -eq $true)){
@@ -105,8 +105,8 @@
                     
                     #check for Red 2 ready Status
                     if (($WSJSONPacket.data.AllianceStations.R2.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.R2.Bypass -eq $false)){
+                        $FieldteamStatus.R2 = $true #ready whether or not the light needs changing
                         if ($StackStateRed.mappings.ds_2 -notmatch "off") {
-                            $FieldteamStatus.R2 = $true
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/2/off") -Method Post
                         }
                     }elseif (($null -eq $WSJSONPacket.data.AllianceStations.R2.DSConn.RobotLinked) -or ($WSJSONPacket.data.AllianceStations.R2.Bypass -eq $true)){
@@ -123,8 +123,8 @@
                     
                     #check for Red 3 ready Status
                     if (($WSJSONPacket.data.AllianceStations.R3.DSConn.RobotLinked -eq $true) -and ($WSJSONPacket.data.AllianceStations.R3.Bypass -eq $false)){
+                        $FieldteamStatus.R3 = $true #ready whether or not the light needs changing
                         if ($StackStateRed.mappings.ds_3 -notmatch "off") {
-                            $FieldteamStatus.R3 = $true
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/3/off") -Method Post
                         }
                     }elseif (($null -eq $WSJSONPacket.data.AllianceStations.R3.DSConn.RobotLinked) -or ($WSJSONPacket.data.AllianceStations.R3.Bypass -eq $true)){
