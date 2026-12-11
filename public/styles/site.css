@@ -364,3 +364,8 @@ option { padding: .25rem .35rem; }
   .score-layout, .stack-layout, .fouls, .form-row.split { grid-template-columns: 1fr; }
   .site-brand span { display: none; }
 }
+
+/* Station sign tiles on the home page take the alliance colour */
+.tile[href*="/arena/station/R"] { border-left-color: var(--red); }
+.tile[href*="/arena/station/B"] { border-left-color: var(--blue); }
+#stations .tiles { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }

@@ -25,6 +25,7 @@
             <span class="menu-label">Displays</span>
             <a href="/arena/Audiance/game" target="_blank">Overlay</a>
             <a href="/arena/final" target="_blank">Fullscreen</a>
+            <a href="/#stations">Stations</a>
         </div>
         <div class="menu-group">
             <span class="menu-label">System</span>

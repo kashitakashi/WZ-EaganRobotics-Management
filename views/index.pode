@@ -45,6 +45,18 @@ $(Use-PodePartialView -Path 'shared/nav')
         </div>
     </section>
 
+    <section class="tile-section" id="stations">
+        <h3>Station signs (one screen per driver station, add ?small=1 for number only)</h3>
+        <div class="tiles">
+            <a class="tile display" href="/arena/station/R1" target="_blank"><strong>Red 1</strong><small>Team number sign for station R1</small></a>
+            <a class="tile display" href="/arena/station/R2" target="_blank"><strong>Red 2</strong><small>Team number sign for station R2</small></a>
+            <a class="tile display" href="/arena/station/R3" target="_blank"><strong>Red 3</strong><small>Team number sign for station R3</small></a>
+            <a class="tile display" href="/arena/station/B1" target="_blank"><strong>Blue 1</strong><small>Team number sign for station B1</small></a>
+            <a class="tile display" href="/arena/station/B2" target="_blank"><strong>Blue 2</strong><small>Team number sign for station B2</small></a>
+            <a class="tile display" href="/arena/station/B3" target="_blank"><strong>Blue 3</strong><small>Team number sign for station B3</small></a>
+        </div>
+    </section>
+
     <section class="tile-section">
         <h3>System</h3>
         <div class="tiles">

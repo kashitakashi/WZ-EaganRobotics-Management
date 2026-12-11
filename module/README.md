@@ -1,0 +1,70 @@
+# Modules
+
+Every folder in `module/` is loaded automatically by `WZ-Server-Core.ps1` at startup.
+You never need to edit `server.ps1` or `WZ-Server-Core.ps1` to add a module.
+
+## Folder layout
+
+```
+module/
+  MyModule/
+    module.json   optional - enable/disable and load order
+    init.ps1      optional - Pode state and lockables
+    routes.ps1    optional - Add-PodeRoute / Add-PodeRouteGroup calls
+    api/          your route scriptblock files (folder can be in any name)
+```
+
+## Load order
+
+1. All modules' `init.ps1` run first, then all modules' `routes.ps1`,
+   so a module's routes can use state created by another module.
+2. Modules load by `order` in `module.json` (lowest first, default 100), then by folder name.
+
+Current modules: arena (10), Game2026 (20), Stacklight (30), music (40).
+
+## module.json
+
+```json
+{
+    "enabled": true,
+    "order": 50,
+    "description": "What this module does"
+}
+```
+
+Set `"enabled": false` to skip a module without deleting it.
+To skip modules on one machine only, add them to `data/server.json`:
+
+```json
+"disabledModules": ["music", "Stacklight"]
+```
+
+## init.ps1
+
+Runs after `Restore-PodeState`, so do not overwrite saved state unless you mean to:
+
+```powershell
+if (-not (Test-PodeState -Name "MyState")) {
+    Set-PodeState -Name "MyState" -Value @{ count = 0 } | Out-Null
+}
+New-PodeLockable -Name "MyStateLock"
+```
+
+## routes.ps1
+
+Use full URL paths. Several modules can share the same group path (for example `/api/arena`).
+`-FilePath` is relative to the server root.
+
+```powershell
+Add-PodeRoute -Method Get -Path "/mymodule" -ScriptBlock { Write-PodeViewResponse -Path "mymodule/index" }
+
+Add-PodeRouteGroup -Path "/api/mymodule" -Routes {
+    Add-PodeRoute -Method Get,Post -Path "/status" -FilePath "./module/MyModule/api/status.ps1"
+}
+```
+
+`routes.ps1` runs inside the server script block, so `$serverSettings`, `$podeServer` and
+`$FMSAddress` are available, e.g. `if ($serverSettings.Music) { ... }`.
+Variables set in `routes.ps1` can be read in route files with `$using:VarName`.
+
+If a module's `init.ps1` or `routes.ps1` throws, the error is logged and the server keeps starting.

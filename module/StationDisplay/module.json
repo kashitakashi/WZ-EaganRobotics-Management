@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 50,
+    "description": "Full-screen team number display for each alliance station (needs the arena module)"
+}
