@@ -2,9 +2,10 @@
     Lock-PodeObject -Name "StackState" -ScriptBlock {
         $StackConfigData = Get-Content "./data/Stacklightconfig.json" | Convertfrom-Json
         $StackStateMiddleIP = $StackConfigData.MiddleStack
-        $StackStateMiddle =Invoke-RestMethod -Uri "http://$StackStateMiddleIP/state"
+        $StackStateMiddle =Invoke-RestMethod -Uri ("http://"+$StackStateMiddleIP+$(if($StackConfigData.MiddleStackPort){":"+$StackConfigData.MiddleStackPort})+"/state")
         $shifttiming = get-podestate -Name "Shifttiming"
-        $time = Set-PodeState -name "timerData" | convertfrom-json 
+        $time = Get-PodeState -name "timerData"
+        $gametiming = Get-Content -Path ./module/Game2026/config/gametiming.json | ConvertFrom-Json
 
 
         $shifttiming = get-podestate -Name "Shifttiming"
@@ -206,57 +207,41 @@
             
         }# End 3rd Shift to  4th shift
         if (($time.MatchTimeSec -ge ($gametiming.endshift3)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4warn))) {
-            if ($shifttiming.shift3 -match "red"){#inverted due to unknonwn bug
-                if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
-                    #Code to disable red hubs for shift1
-                    
+            if ($shifttiming.shift4 -match "blue"){
+                if($StackStateMiddle.mappings.hub_red -notmatch "off"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
                 }
                 if($StackStateMiddle.mappings.hub_blue -notmatch "on"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/on") -Method Post
-                    #Code to enable Blue hubs for shift1
-                    
-                }
-            }if ($shifttiming.shift3 -match "blue"){ #inverted due to unknown bug
-                if($StackStateMiddle.mappings.hub_red  -notmatch "on"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on" ) -Method Post
-                    #Code to enable red hubs for shift1
-                    
-                }
-                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
-                    #Code to disable Blue hubs for shift1
-                    
                 }
             }
-            
-            
-        }        if (($time.MatchTimeSec -ge ($gametiming.endshift4warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4))) {
-            if ($shifttiming.shift3 -match "red"){
-                if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
-                    #Code to disable red hubs for shift1
-                    
+            if ($shifttiming.shift4 -match "red"){
+                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
+                }
+                if($StackStateMiddle.mappings.hub_red -notmatch "on"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on") -Method Post
+                }
+            }
+        }
+        #3 seconds before end of 4th shift to end of 4th shift
+        if (($time.MatchTimeSec -ge ($gametiming.endshift4warn)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4))) {
+            if ($shifttiming.shift4 -match "blue"){
+                if($StackStateMiddle.mappings.hub_red -notmatch "off"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
                 }
                 if($StackStateMiddle.mappings.hub_blue -notmatch "blink"){
                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/blink") -Method Post
-                    #Code to enable Blue hubs for shift1
-                    
-                }
-            }if ($shifttiming.shift3 -match "red"){
-                if($StackStateMiddle.mappings.hub_red  -notmatch "blink"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/blink" ) -Method Post
-                    #Code to enable red hubs for shift1
-                    
-                }
-                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
-                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
-                    #Code to disable Blue hubs for shift1
-                    
                 }
             }
-            
-            
+            if ($shifttiming.shift4 -match "red"){
+                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
+                }
+                if($StackStateMiddle.mappings.hub_red -notmatch "blink"){
+                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/blink") -Method Post
+                }
+            }
         }
         if (($time.MatchTimeSec -ge ($gametiming.endshift4))) {
             if($StackStateMiddle.mappings.hub_red  -notmatch "on"){

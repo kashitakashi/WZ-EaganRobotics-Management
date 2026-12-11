@@ -17,9 +17,9 @@
                     $StackStateRedIP = $StackConfigData.RedSCC
                     $StackStateBlueIP = $StackConfigData.BlueSCC
                     $StackStateMiddleIP = $StackConfigData.MiddleStack
-                    $StackStateRed =Invoke-RestMethod -Uri "http://$StackStateRedIP/state"
-                    $StackStateBlue =Invoke-RestMethod -Uri "http://$StackStateBlueIP/state"
-                    $StackStateMiddle =Invoke-RestMethod -Uri "http://$StackStateMiddleIP/state"
+                    $StackStateRed =Invoke-RestMethod -Uri ("http://"+$StackStateRedIP+$(if($StackConfigData.RedSCCPort){":"+$StackConfigData.RedSCCPort})+"/state")
+                    $StackStateBlue =Invoke-RestMethod -Uri ("http://"+$StackStateBlueIP+$(if($StackConfigData.BlueSCCPort){":"+$StackConfigData.BlueSCCPort})+"/state")
+                    $StackStateMiddle =Invoke-RestMethod -Uri ("http://"+$StackStateMiddleIP+$(if($StackConfigData.MiddleStackPort){":"+$StackConfigData.MiddleStackPort})+"/state")
 
                     
 
@@ -113,7 +113,7 @@
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/2/blink") -Method Post
                         }
                     }elseif (($WSJSONPacket.data.AllianceStations.R2.DSConn.Enabled -eq $true)){
-                        if ($StackStateRed.mappings.ds_1 -notmatch "on") {
+                        if ($StackStateRed.mappings.ds_2 -notmatch "on") {
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/2/on") -Method Post
                         }
                     }
@@ -130,7 +130,7 @@
                             $FieldteamStatus.R3 = $false
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/3/blink") -Method Post
                         }
-                    }elseif (($WSJSONPacket.data.AllianceStations.R2.DSConn.Enabled -eq $true)){
+                    }elseif (($WSJSONPacket.data.AllianceStations.R3.DSConn.Enabled -eq $true)){
                         if ($StackStateRed.mappings.ds_3 -notmatch "on") {
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.RedSCC+":"+$StackConfigData.RedSCCPort +"/set/3/on") -Method Post
                         }
@@ -151,8 +151,7 @@
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/5/on") -Method Post #get Green Pin ID
                         }
                     }
-                            $FieldteamStatus.R2 = $true
-                    if ($FieldteamStatus.R1 -and $FieldteamStatus.R2 -and $FieldteamStatus.R2) {
+                    if ($FieldteamStatus.R1 -and $FieldteamStatus.R2 -and $FieldteamStatus.R3) {
                         if ($StackStateMiddle.mappings.stack_red -notmatch "on") {
                             $StackStateMiddle.mappings.stack_Red = "on"
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/2/on") -Method Post #get red Pin ID
@@ -165,12 +164,12 @@
                         }
                     }
 
-                    if ($FieldteamStatus.B1 -and $FieldteamStatus.B2 -and $FieldteamStatus.B2) {
+                    if ($FieldteamStatus.B1 -and $FieldteamStatus.B2 -and $FieldteamStatus.B3) {
                         if ($StackStateMiddle.mappings.stack_blue -notmatch "on") {
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/on") -Method Post  #get Blue Pin ID
                         }
                     }else {
-                        if ($StackStateMiddle.mappings.stack_red -notmatch "off") {
+                        if ($StackStateMiddle.mappings.stack_blue -notmatch "off") {
                             Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/off")  -Method Post #get blue Pin ID
                         }
                     }
@@ -186,7 +185,7 @@
                 Lock-PodeObject -name "StackState" -ScriptBlock {
                     $StackConfigData = Get-Content "./data/Stacklightconfig.json" | Convertfrom-Json
                     $StackStateMiddleIP = $StackConfigData.MiddleStack
-                    $StackStateMiddle =Invoke-RestMethod -Uri "http://$StackStateMiddleIP/state"
+                    $StackStateMiddle =Invoke-RestMethod -Uri ("http://"+$StackStateMiddleIP+$(if($StackConfigData.MiddleStackPort){":"+$StackConfigData.MiddleStackPort})+"/state")
                         $shifttiming = get-podestate -Name "Shifttiming"
                         if (!(($WSJSONPacket.data.MatchState -ge 3) -and ($WSJSONPacket.data.MatchState -le 5))) {
                             if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
@@ -377,31 +376,43 @@
                             }
                             
                         }# End 3rd Shift to  4th shift
-                        if (($WSJSONPacket.data.MatchTimeSec -ge ($gametiming.endshift3)) -and ($WSJSONPacket.data.MatchTimeSec -lT ($gametiming.endshift4))) {
-                            if ($shifttiming.shift3 -match "red"){
-                                if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
-                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off" ) -Method Post
-                                    #Code to disable red hubs for shift1
-                                    
+                        #End 3rd shift to 3 seconds before end of 4th shift
+                        if (($WSJSONPacket.data.MatchTimeSec -ge ($gametiming.endshift3)) -and ($WSJSONPacket.data.MatchTimeSec -lT ($gametiming.endshift4warn))) {
+                            if ($shifttiming.shift4 -match "blue"){
+                                if($StackStateMiddle.mappings.hub_red -notmatch "off"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
                                 }
                                 if($StackStateMiddle.mappings.hub_blue -notmatch "on"){
                                     Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/on") -Method Post
-                                    #Code to enable Blue hubs for shift1
-                                    
-                                }
-                            }if ($shifttiming.shift3 -match "blue"){
-                                if($StackStateMiddle.mappings.hub_red  -notmatch "on"){
-                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on" ) -Method Post
-                                    #Code to enable red hubs for shift1
-                                    
-                                }
-                                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
-                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
-                                    #Code to disable Blue hubs for shift1
-                                    
                                 }
                             }
-                            
+                            if ($shifttiming.shift4 -match "red"){
+                                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
+                                }
+                                if($StackStateMiddle.mappings.hub_red -notmatch "on"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/on") -Method Post
+                                }
+                            }
+                        }
+                        #3 seconds before end of 4th shift to end of 4th shift
+                        if (($WSJSONPacket.data.MatchTimeSec -ge ($gametiming.endshift4warn)) -and ($WSJSONPacket.data.MatchTimeSec -lT ($gametiming.endshift4))) {
+                            if ($shifttiming.shift4 -match "blue"){
+                                if($StackStateMiddle.mappings.hub_red -notmatch "off"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
+                                }
+                                if($StackStateMiddle.mappings.hub_blue -notmatch "blink"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/blink") -Method Post
+                                }
+                            }
+                            if ($shifttiming.shift4 -match "red"){
+                                if($StackStateMiddle.mappings.hub_blue -notmatch "off"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/8/off") -Method Post
+                                }
+                                if($StackStateMiddle.mappings.hub_red -notmatch "blink"){
+                                    Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/blink") -Method Post
+                                }
+                            }
                         }
                         if (($WSJSONPacket.data.MatchTimeSec -ge ($gametiming.endshift4))) {
                             if($StackStateMiddle.mappings.hub_red  -notmatch "on"){
