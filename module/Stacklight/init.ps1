@@ -6,3 +6,4 @@ if (-not (Test-PodeState -Name "StackConfig")) {
 }
 New-PodeLockable -Name "StackConfigLock"
 New-PodeLockable -Name "StackConfig"
+New-PodeLockable -Name "StackState"   # locked by the FMS matchTime handler and Arena_stackForceUpdate.ps1

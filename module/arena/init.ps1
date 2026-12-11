@@ -7,6 +7,3 @@
     New-PodeLockable -Name 'arenaQueueLock'
     New-PodeLockable -Name 'FMSArenamatchtime'
     New-PodeLockable -Name  "TestArenaLock"
-    New-PodeLockable -Name "StackConfig"
-    New-PodeLockable -Name "StackConfigLock"
-    New-PodeLockable -Name "StackState"
