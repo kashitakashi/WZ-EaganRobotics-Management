@@ -1,0 +1,153 @@
+/* Station display: one alliance station, readable from across the field.
+   No web fonts or CDN assets, so it works on the isolated FMS network. */
+
+:root {
+  --red: #b8101f;
+  --blue: #0a58a6;
+  --idle: #26292e;
+  --ink: #ffffff;
+  --shade: rgba(0, 0, 0, 0.26);
+  --u: min(1vh, 1.5vw);  /* base unit for chrome sizes */
+  --face: "Bahnschrift SemiBold Condensed", "Bahnschrift", "DIN Condensed",
+          "Arial Narrow", "Roboto Condensed", Impact, sans-serif;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--idle);
+  color: var(--ink);
+  font-family: var(--face);
+  font-weight: 700;
+  overflow: hidden;
+  cursor: none;
+}
+body[data-alliance="red"]  { --bg: var(--red); }
+body[data-alliance="blue"] { --bg: var(--blue); }
+
+#sign {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: calc(var(--u) * 4) calc(var(--u) * 4) 0;
+  background: var(--bg, var(--idle));
+  transition: background-color 0.3s;
+}
+
+/* Top row: where this station sits among the three, then its name */
+.top {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 3);
+}
+
+.slots {
+  display: flex;
+  gap: calc(var(--u) * 1.2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slots li {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 9);
+  border: calc(var(--u) * 0.7) solid rgba(255, 255, 255, 0.55);
+  border-radius: calc(var(--u) * 1.4);
+  font-size: calc(var(--u) * 5.6);
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.55);
+}
+#sign[data-slot="1"] .slots li:nth-child(1),
+#sign[data-slot="2"] .slots li:nth-child(2),
+#sign[data-slot="3"] .slots li:nth-child(3) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg, var(--idle));
+}
+
+h1 {
+  margin: 0;
+  font-size: calc(var(--u) * 9);
+  line-height: 1;
+}
+
+/* The team number is the whole point: it fills the middle of the screen */
+.team {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+#teamNumber {
+  margin: 0;
+  font-size: min(calc(88vw / (var(--digits, 4) * 0.58)), 64vh);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#teamNumber.settle { animation: settle 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+@keyframes settle {
+  from { opacity: 0; transform: translateY(3vh); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Bottom bar: robot link on the left, match state on the right */
+.bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 calc(var(--u) * -4);
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 4);
+  background: var(--shade);
+  font-size: calc(var(--u) * 4.6);
+}
+.bottom p { margin: 0; }
+#linkStatus { display: flex; align-items: center; }
+
+.dot {
+  width: calc(var(--u) * 3);
+  height: calc(var(--u) * 3);
+  margin-right: calc(var(--u) * 1.6);
+  border: calc(var(--u) * 0.6) solid var(--ink);
+  border-radius: 50%;
+}
+#sign[data-link="ready"]  .dot { background: var(--ink); }
+#sign[data-link="bypass"] .dot { border-radius: calc(var(--u) * 0.5); border-style: dashed; }
+
+/* Server unreachable: keep the last team on screen, but dim it */
+#offline {
+  position: fixed;
+  inset: 0 0 auto 0;
+  padding: calc(var(--u) * 1.6);
+  background: #101214;
+  color: var(--ink);
+  text-align: center;
+  font-size: calc(var(--u) * 3.8);
+}
+#sign.is-offline #teamNumber { opacity: 0.35; }
+
+/* Small format (?small=1): the team number is the only element on screen.
+   The alliance color still fills the background, and a lost connection
+   still dims the number (the banner is hidden). */
+html[data-small] #sign {
+  display: flex;
+  padding: calc(var(--u) * 2);
+}
+html[data-small] .top,
+html[data-small] .bottom,
+html[data-small] #offline { display: none; }
+html[data-small] .team { flex: 1; height: 100%; }
+html[data-small] #teamNumber {
+  font-size: min(calc(96vw / (var(--digits, 4) * 0.58)), 88vh);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sign { transition: none; }
+  #teamNumber.settle { animation: none; }
+}

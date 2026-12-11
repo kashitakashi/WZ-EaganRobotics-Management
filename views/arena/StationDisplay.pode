@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>$($data.label)</title>
+    <script>
+        var flag = (new URLSearchParams(location.search).get("small") || "").toLowerCase();
+        if (["1", "true", "yes", "on"].indexOf(flag) !== -1) {
+            document.documentElement.setAttribute("data-small", "");
+        }
+    </script>
+    <link rel="stylesheet" href="/styles/StationDisplay.css" />
+    <script src="/js/StationDisplay.js" defer></script>
+</head>
+<body data-station="$($data.pos)" data-alliance="$($data.alliance)">
+<main id="sign" data-slot="$($data.slot)" data-link="wait">
+    <header class="top">
+        <ol class="slots" aria-hidden="true">
+            <li>1</li>
+            <li>2</li>
+            <li>3</li>
+        </ol>
+        <h1 id="stationName">$($data.label)</h1>
+    </header>
+
+    <section class="team">
+        <p id="teamNumber" aria-live="polite">&mdash;</p>
+    </section>
+
+    <footer class="bottom">
+        <p id="linkStatus"><span class="dot" aria-hidden="true"></span><span id="linkText">Waiting for the field system</span></p>
+        <p id="matchState">No match data</p>
+    </footer>
+
+    <div id="offline" role="alert" hidden>Lost connection to the server. Retrying&hellip;</div>
+</main>
+</body>
+</html>
