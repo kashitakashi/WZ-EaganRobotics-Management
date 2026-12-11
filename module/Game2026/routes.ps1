@@ -9,25 +9,29 @@ Add-PodeRouteGroup -Path "/api/arena" -Routes {
         $shifts = get-podestate -Name "Shifttiming"
         $time = get-PodeState -name "timerData"
         $gametiming = get-content -path "./module/Game2026/config/gametiming.json" |ConvertFrom-Json
-        if (($time.MatchTimeSec -ge 1) -and ($time.MatchTimeSec -lT ($gametiming.autoend))) {
+        #game time: the FMS clock keeps running through the auto->teleop pause
+        $gameSec = $time.MatchTimeSec
+        if ($gameSec -ge ($gametiming.autoend + $gametiming.pause)) {$gameSec = $gameSec - $gametiming.pause}
+        elseif ($gameSec -ge $gametiming.autoend) {$gameSec = $gametiming.autoend}
+        if (($gameSec -ge 1) -and ($gameSec -lT ($gametiming.autoend))) {
             $currentShift = "Auto"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.autoend)) -and ($time.MatchTimeSec -lT ($gametiming.transtionshiftend))) {
+        if (($gameSec -ge ($gametiming.autoend)) -and ($gameSec -lT ($gametiming.transtionshiftend))) {
             $currentShift = "Teleop"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.transtionshiftend)) -and ($time.MatchTimeSec -lT ($gametiming.endshift1))) {
+        if (($gameSec -ge ($gametiming.transtionshiftend)) -and ($gameSec -lT ($gametiming.endshift1))) {
             $currentShift = "shift1"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.endshift1)) -and ($time.MatchTimeSec -lT ($gametiming.endshift2))) {
+        if (($gameSec -ge ($gametiming.endshift1)) -and ($gameSec -lT ($gametiming.endshift2))) {
             $currentShift = "shift2"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.endshift2)) -and ($time.MatchTimeSec -lT ($gametiming.endshift3))) {
+        if (($gameSec -ge ($gametiming.endshift2)) -and ($gameSec -lT ($gametiming.endshift3))) {
             $currentShift = "shift3"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.endshift3)) -and ($time.MatchTimeSec -lT ($gametiming.endshift4))) {
+        if (($gameSec -ge ($gametiming.endshift3)) -and ($gameSec -lT ($gametiming.endshift4))) {
             $currentShift = "shift4"
         }
-        if (($time.MatchTimeSec -ge ($gametiming.endshift4))) {
+        if (($gameSec -ge ($gametiming.endshift4))) {
             $currentShift = "endgame"
         }
 

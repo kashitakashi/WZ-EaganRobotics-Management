@@ -10,7 +10,7 @@
     if ($pointState.redAutoL1 -ge 2) {
         $pointState.redAutoL1 = 2
     }
-    if ($pointState.BluedAutoL1 -ge 2) {
+    if ($pointState.BlueAutoL1 -ge 2) {
         $pointState.BlueAutoL1 = 2
     }
     $responce.redscore = ($pointState.RedAuto) + ($pointState.Redtele) + ($pointState.redend) +($pointState.RedAutoL1 * 15) + ($pointState.redTeleL1 * 10) + ($pointState.redTeleL2 * 20) + ($pointState.redTeleL3 * 30) + ($pointState.blueMinorFoul *5) +($pointState.blueMajorFoul * 15)
