@@ -3,6 +3,8 @@
         $WSJSONPacket = $WsEvent.Request.body| ConvertFrom-Json
             $serverSettings = Get-Content -Path "./data/server.json"  |ConvertFrom-Json
     $podeServer = $serverSettings.server
+    #address this server can call itself on (a wildcard bind address is not a valid host)
+    if ([string]::IsNullOrWhiteSpace($podeServer) -or ($podeServer -in @("*","+","0.0.0.0"))) {$selfHost = "localhost"} else {$selfHost = $podeServer}
 
         if($WSJSONPacket.type -match "arenastatus"){
             Write-Debug "ArenaStatus Obtained"
@@ -428,7 +430,9 @@
                 }
             }
             Lock-PodeObject -Name 'FMSArenamatchtime' -ScriptBlock{
-                $prevstate = get-podeState -Name 'FMSArenatimer' | ConvertFrom-Json
+                $prevstate = $null
+                $prevraw = get-podeState -Name 'FMSArenatimer'
+                if ($null -ne $prevraw) {$prevstate = $prevraw | ConvertFrom-Json}
 
                 if($prevstate.data.MatchState -notmatch $WSJSONPacket.data.MatchState){
                     if ($prevstate.data.MatchState -match "3" ) {
@@ -443,7 +447,7 @@
                             $Fuelleader = "blue"
                             $FuelRunnerup = "red"
                         }else{
-                            $coinflip = Get-Random -Maximum 1 -Minimum 0
+                            $coinflip = Get-Random -Maximum 2 -Minimum 0 #Maximum is exclusive
                             if ($coinflip -eq 0) {
                                 $Fuelleader = "red"
                                 $FuelRunnerup = "blue"
@@ -455,7 +459,6 @@
                             write-host "FMS Desides $Fuelleader Leads"
                         }
                         Set-PodeState -Name "Shifttiming"-Value @{"shift1"=$FuelRunnerup;"shift2"=$Fuelleader;"shift3"=$FuelRunnerup;"shift4"=$Fuelleader;}
-                        Set-PodeState -Name 'FMSArenatimer' -Value "$WsEvent.Request.body"
                     }
 
                     
@@ -475,7 +478,10 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "2") {
                         $newstate = "WarmupPeriod"
                     }elseif ($WSJSONPacket.data.MatchState -eq  "3") {
-                        Invoke-RestMethod -uri "http://localhost/music/change-song" -Method Post -Body @{"player"="Gameon"} 
+                        if ($serverSettings.Music) {
+                            try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Gameon"} | Out-Null}
+                            catch {Write-Host "Music change to Gameon failed: $($_.Exception.Message)"}
+                        }
 
                         $newstate = "AutoPeriod"
                         Lock-PodeObject -Name "FMSArenaStatusLock" -ScriptBlock {
@@ -487,9 +493,14 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "5") {
                         $newstate = "TeleopPeriod"
                     }elseif ($WSJSONPacket.data.MatchState -eq  "6") {
-                        Invoke-RestMethod -uri "http://localhost/music/change-song" -Method Post -Body @{"player"="Inbetween"}
+                        if ($serverSettings.Music) {
+                            try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Inbetween"} | Out-Null}
+                            catch {Write-Host "Music change to Inbetween failed: $($_.Exception.Message)"}
+                        }
 
                         $newstate = "PostMatch"
+                        write-debug "triger Sound end"
+                        Send-PodeSignal -Value @{"type"="playaudio";"data"="end.wav"}
                     }elseif ($WSJSONPacket.data.MatchState -eq  "7") {
                         $newstate = "TimeoutActive"
                     }elseif ($WSJSONPacket.data.MatchState -eq  "8") {
@@ -527,9 +538,6 @@
             }if($WSJSONPacket.data.MatchTimeSec -eq ($gametiming.endshift4 + $gametiming.PausePeriod)){
                 write-debug "triger Sound warning"
                     Send-PodeSignal -Value @{"type"="playaudio";"data"="warning.wav"}
-            }if($WSJSONPacket.data.MatchState -eq 6){
-                write-debug "triger Sound end"
-                    Send-PodeSignal -Value @{"type"="playaudio";"data"="end.wav"} 
             }
             Set-PodeState -name "timerData" -Value $WSJSONPacket.data
        }
