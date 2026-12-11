@@ -8,6 +8,13 @@ function out-TerminalLog {
     Write-Host $date $msg 
 }
 $DebugPreference = 'Continue'
+# data and log are gitignored, so a fresh clone has neither; create them only if they are missing
+foreach ($folder in @("./data", "./log")) {
+    if (!(Test-Path -Path $folder -PathType Container)) {
+        Write-Host "Creating missing folder $folder"
+        New-Item -ItemType Directory -Path $folder | Out-Null
+    }
+}
 if(Test-Path -Path "./data/server.json"){
     Write-Debug "Getting Server Config"
     $serverSettings = Get-Content -Path "./data/server.json"  |ConvertFrom-Json
