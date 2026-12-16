@@ -42,6 +42,7 @@
                 <a href="/nexus">Nexus</a>
                 <a href="/arena/wstest">WS Test</a>
                 <a href="/arena/log">Logs</a>
+                <a href="/system">Server Admin</a>
             </div>
         </div>
     </div>

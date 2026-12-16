@@ -1,0 +1,55 @@
+# System module
+
+Server admin page at `/system` (menu: System > Server Admin).
+
+- **Code**: current branch, commit, tracking branch with ahead/behind, last fetch, local changes,
+  and the last 20 commits.
+- **Fetch** (`git fetch --all --prune`), **Pull** (`git pull --ff-only`) and **Switch branch**
+  (`git switch`, only to a branch that already exists locally or on a remote).
+- **Restart** and **Shut down** the server. Both save Pode state first.
+
+Pull, switch, restart and shut down ask for confirmation on the page, and the API refuses them
+unless the request is JSON with `{ "confirm": "<action>" }`.
+
+## Only fixed git commands
+
+The page cannot run arbitrary commands. Each route runs one fixed `git` command with no shell.
+The only value from the browser that reaches git is a branch name, and only when it exactly
+matches a branch from `git for-each-ref`. A switch is refused while tracked files have changes.
+Git never prompts (`GIT_TERMINAL_PROMPT=0`), so a remote that needs a password fails instead of
+hanging; set up credentials at the server's console. Commands time out after 60 s (120 s for
+fetch and pull).
+
+There is no login on this server, so anyone who can open the site can use this page.
+To turn it off on a machine, add `"System"` to `disabledModules` in `data/server.json`.
+
+## Restart: run the server with start-server.ps1
+
+```
+pwsh ./start-server.ps1
+```
+
+`start-server.ps1` runs `server.ps1` in a child PowerShell process and starts it again when it
+exits with code **3**. Restart on `/system` writes `restart` to `data/.server-exit` and stops
+Pode; `server.ps1` reads that file and exits 3. A new process loads every file again, including
+`server.ps1` and `WZ-Server-Core.ps1`, so use this after a pull or branch switch.
+
+| server.ps1 exit code | meaning                                   | start-server.ps1 |
+|----------------------|-------------------------------------------|------------------|
+| 0                    | Ctrl+C, or Shut down on `/system`         | stops            |
+| 3                    | Restart on `/system`                      | starts it again  |
+| 99                   | first run, `data/server.json` was created | stops, edit the config |
+| other                | error                                     | stops            |
+
+If the server was started with `./server.ps1` directly, Restart falls back to
+`Restart-PodeServer`: modules, routes and views reload in the same process, but changes to
+`server.ps1` itself do not. The page shows which restart you will get.
+
+After Shut down nothing starts the server again; start it at the server's console.
+
+## Files
+
+- `routes.ps1` reads `System-Common.ps1` once at startup and passes it to each route with
+  `$using:SysCommonCode`, so the routes keep working after a pull or switch changes the files
+  on disk.
+- `api/*.ps1` one file per route. Page script: `public/js/system.js`, view: `views/system/index.pode`.

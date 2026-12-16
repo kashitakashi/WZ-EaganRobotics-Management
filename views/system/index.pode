@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Server Admin' })
+    <script src="/js/system.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Server Admin</h1>
+        <p>Update the server code from git, restart it or shut it down</p>
+    </div>
+    <p class="sys-msg" id="sysMsg" role="status"></p>
+
+    <div class="sys-grid">
+        <div class="card sys-section">
+            <div class="toolbar sys-head">
+                <h3>Code</h3>
+                <button type="button" class="btn btn-ghost" id="sysRefresh">Refresh</button>
+            </div>
+            <dl class="sys-kv" id="sysGit">
+                <dt>Branch</dt><dd id="sysBranch">Loading...</dd>
+                <dt>Commit</dt><dd id="sysCommit"></dd>
+                <dt>Tracking</dt><dd id="sysUpstream"></dd>
+                <dt>Remote</dt><dd id="sysRemote"></dd>
+                <dt>Last fetch</dt><dd id="sysFetched"></dd>
+                <dt>Local changes</dt><dd id="sysChanges"></dd>
+            </dl>
+            <div class="toolbar sys-actions">
+                <button type="button" class="btn btn-ghost" id="sysFetch">Fetch</button>
+                <button type="button" class="btn" id="sysPull">Pull</button>
+            </div>
+            <div class="form sys-switch">
+                <div class="form-row">
+                    <label for="sysBranchPick">Switch branch</label>
+                    <select id="sysBranchPick"></select>
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn" id="sysSwitch">Switch</button>
+                </div>
+            </div>
+            <p class="note">Pull only fast-forwards. Fetch first to see new commits and branches. After a pull or a switch, restart so the server runs the new code.</p>
+        </div>
+
+        <div class="card sys-section">
+            <h3>Server</h3>
+            <dl class="sys-kv">
+                <dt>Host</dt><dd id="sysHost">Loading...</dd>
+                <dt>Process</dt><dd id="sysPid"></dd>
+                <dt>Up for</dt><dd id="sysUptime"></dd>
+                <dt>Versions</dt><dd id="sysVersions"></dd>
+                <dt>Restart</dt><dd id="sysMode"></dd>
+            </dl>
+            <div class="toolbar sys-actions">
+                <button type="button" class="btn" id="sysRestart">Restart server</button>
+                <button type="button" class="btn btn-danger" id="sysShutdown">Shut down server</button>
+            </div>
+            <p class="note">Both save the server state first. After a shut down, the server has to be started again at its console.</p>
+        </div>
+    </div>
+
+    <div class="card sys-section">
+        <h3>Output</h3>
+        <pre class="sys-out" id="sysOut">No git command run yet.</pre>
+    </div>
+
+    <div class="card sys-section">
+        <div class="toolbar sys-head">
+            <h3>Recent commits</h3>
+        </div>
+        <table class="data-table">
+            <thead><tr><th>Commit</th><th>Date</th><th>Author</th><th>Message</th></tr></thead>
+            <tbody id="sysLog"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
+        </table>
+    </div>
+
+    <dialog class="sys-dialog" id="sysConfirm">
+        <form method="dialog">
+            <h3 id="sysConfirmTitle">Are you sure?</h3>
+            <p id="sysConfirmText"></p>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="submit" class="btn btn-ghost" value="cancel">Cancel</button>
+                <button type="submit" class="btn" value="ok" id="sysConfirmOk">Confirm</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>
