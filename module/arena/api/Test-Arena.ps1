@@ -1,27 +1,4 @@
 {
-    #The FMS (Cheesy/Freezy Arena) has no test flag in arenaStatus. A test match is reported as
-    #matchLoad Match.Type 0 (model.Test), and since it is never saved it has MatchId 0 in arenaStatus.
-    #FMS messages are kept in state as the raw JSON text; before the FMS connects they can be a placeholder object
-    function ConvertFrom-FMSState ($value) {
-        if ($value -is [string]) {try {return ($value | ConvertFrom-Json)} catch {return $null}}
-        return $value
-    }
-    function Get-FMSTestMatch {
-        $loaded = ConvertFrom-FMSState (Get-PodeState -Name "FMSMatchLoad")
-        if ($null -ne $loaded.data.Match.Type) {return ([int]$loaded.data.Match.Type -eq 0)}
-        $status = ConvertFrom-FMSState (Get-PodeState -Name "FMSArenaStatus")
-        if ($null -ne $status.data.MatchId) {return ([int]$status.data.MatchId -eq 0)}
-        return $false
-    }
-    function Write-TestStateResponse ($testState) {
-        $fmsTest = Get-FMSTestMatch
-        Write-PodeJsonResponse @{
-            "TestMode"     = [bool]$testState.TestMode
-            "FMSTestMatch" = $fmsTest
-            "Active"       = ([bool]$testState.TestMode -or $fmsTest)
-        }
-    }
-
     if ($webevent.method -eq "post") {
         Lock-PodeObject -Name "TestArenaLock" -ScriptBlock{
             $testState = Get-PodeState -Name "ArenaOverride"
@@ -51,7 +28,7 @@
                 $testState.TestMode = $False
             }
         
-            Write-TestStateResponse $testState
+            Write-PodeJsonResponse $testState
             Set-PodeState -Name "ArenaOverride" -Value $testState
             set-podestate -name "points" -value $currentpoints
         }
@@ -62,7 +39,8 @@
             if($null -eq $testState){
                 $testState=@{"TestMode" = $false}
             }
-            Write-TestStateResponse $testState
+            Write-PodeJsonResponse $testState
+
         }
     
         }

@@ -89,9 +89,6 @@
        
         }elseif ($WSJSONPacket.type -match "ping") {
         Write-Debug "WSMadepingrequest"
-        }elseif ($WSJSONPacket.type -eq "matchLoad") {
-            #keep the loaded match so pages can tell when the FMS is running a test match (Match.Type 0)
-            Set-PodeState -Name 'FMSMatchLoad' -Value $WsEvent.Request.body
         }elseif ($WSJSONPacket.type -match "matchTime") {
             #gametiming.json is in game time; the FMS clock keeps running through the auto->teleop pause,
             #so take the pause off once teleop starts (the same offset ArenaScoring.ps1 uses)

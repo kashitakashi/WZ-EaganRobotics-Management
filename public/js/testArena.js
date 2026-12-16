@@ -179,14 +179,14 @@ function PlaySound (ELT){
     xhr.send(data);
 }
 
-// Test mode indicator: on when test mode is switched on here, or when the FMS has a test match loaded
+// Test mode indicator: follows the server's test mode switch (ArenaOverride.TestMode)
 async function updateTestModeIndicator() {
   try {
     const response = await fetch("/api/arena/test", { cache: "no-store" });
     const state = await response.json();
-    const on = state.Active === true;
+    const on = state.TestMode === true;
     const status = document.getElementById('testModeStatus');
-    status.innerText = !on ? 'Off' : (state.FMSTestMatch ? 'On (FMS test match)' : 'On');
+    status.innerText = on ? 'On' : 'Off';
     status.classList.toggle('on', on);
     document.getElementById('Teston').classList.toggle('active', on);
     document.getElementById('Testoff').classList.toggle('active', !on);
