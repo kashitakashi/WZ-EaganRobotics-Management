@@ -1,0 +1,11 @@
+{
+    "_comment": "Rule list in the same shape as module/Game2026/GameRules.json. Replace with the new game manual's rules. Grade: see 'Grade Ranking' in module/Game2026.",
+    "G000": {
+        "title": "Example rule title",
+        "shortDescrition": "One line summary shown to referees",
+        "description": "Full rule text copied from the game manual.",
+        "Grade": 1,
+        "EnhancedGrade": 0,
+        "visable": false
+    }
+}

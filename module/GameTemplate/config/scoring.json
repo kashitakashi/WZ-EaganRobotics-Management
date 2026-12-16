@@ -1,0 +1,25 @@
+{
+    "_comment": "Placeholder scoring. Replace every element with the new game's scoring table. Each element is counted per alliance by the scorekeeper; points = count * points. 'period' is only a label for grouping (auto, tele, end). 'max' caps the count (null = no cap). Elements that share a 'group' are capped together by groups.<name>.max (for example 3 robots that can each only be on one climb level).",
+    "game": "GameTemplate",
+    "elements": [
+        { "id": "autoLeave",      "label": "Auto leave",            "period": "auto", "points": 3,  "max": 3,    "group": null },
+        { "id": "autoPiece",      "label": "Auto game piece",       "period": "auto", "points": 5,  "max": null, "group": null },
+        { "id": "telePiece",      "label": "Teleop game piece",     "period": "tele", "points": 2,  "max": null, "group": null },
+        { "id": "endPark",        "label": "Endgame park",          "period": "end",  "points": 2,  "max": 3,    "group": "endgame" },
+        { "id": "endClimbLow",    "label": "Endgame climb (low)",   "period": "end",  "points": 6,  "max": 3,    "group": "endgame" },
+        { "id": "endClimbHigh",   "label": "Endgame climb (high)",  "period": "end",  "points": 12, "max": 3,    "group": "endgame" }
+    ],
+    "groups": {
+        "endgame": { "max": 3 }
+    },
+    "fouls": {
+        "_comment": "Foul points go to the OPPONENT, as in Game2026.",
+        "minor": { "label": "Minor foul", "points": 5 },
+        "major": { "label": "Major foul", "points": 15 }
+    },
+    "sensor": {
+        "_comment": "Points posted by field sensors or scripts to /api/game/points/:alliance/:score land in the bucket for the current period (auto, tele or end). Set enabled false if the game has no automatic counting.",
+        "enabled": true,
+        "label": "Counted points"
+    }
+}
