@@ -1,5 +1,6 @@
 {
     . ([scriptblock]::Create($using:SysCommonCode))
+    $srcJson = $using:SysSourcesJson
     $result = Lock-PodeObject -Name 'SystemGitLock' -Return -ScriptBlock {
         $inside = Invoke-SysGit -GitArgs @('rev-parse', '--is-inside-work-tree')
         if (-not $inside.ok) {
@@ -31,8 +32,17 @@
         $fh = Join-Path (Get-PodeServerPath) '.git/FETCH_HEAD'
         if (Test-Path $fh) { $lastFetch = (Get-Item $fh).LastWriteTime.ToString('o') }
 
+        $branches = Get-SysBranches
+        $sources = @(Get-SysSources $srcJson)
+        $currentRemote = if ($upstream -match '^([^/]+)/') { $Matches[1] } else { '' }
+        $currentSource = ($sources | Where-Object { $_.remote -and $_.remote -eq $currentRemote } | Select-Object -First 1)
+
         return @{
             success   = $true
+            sources   = $sources
+            remotes   = @((Get-SysRemotes).Keys)
+            currentRemote = $currentRemote
+            currentSource = $(if ($currentSource) { $currentSource.id } else { '' })
             branch    = $branch
             detached  = ($branch -eq 'HEAD')
             commit    = $commit
@@ -42,7 +52,7 @@
             remoteUrl = $remoteUrl
             lastFetch = $lastFetch
             changes   = @(Get-SysChanges)
-            branches  = (Get-SysBranches)
+            branches  = $branches
         }
     }
     Write-PodeJsonResponse -Value $result -Depth 5

@@ -1,5 +1,5 @@
 {
-    # Switches to a branch that already exists, locally or on a remote.
+    # Switches to a branch that already exists, locally or on a remote (any source).
     # The name is only used when it exactly matches a listed branch.
     . ([scriptblock]::Create($using:SysCommonCode))
     if (-not (Test-SysConfirm 'switch')) { return }
@@ -11,10 +11,22 @@
         if ($b.local -contains $want) {
             $gitArgs = @('switch', '--', $want)
         } elseif ($b.remote -contains $want) {
-            # origin/feature -> local "feature" tracking it, or the existing local one
-            $short = $want.Substring($want.IndexOf('/') + 1)
-            if ($b.local -contains $short) { $gitArgs = @('switch', '--', $short) }
-            else { $gitArgs = @('switch', '--track', $want) }
+            # A local branch already tracking it: use that one.
+            $existing = $b.tracking.Keys | Where-Object { $b.tracking[$_] -eq $want } | Select-Object -First 1
+            if ($existing) {
+                $gitArgs = @('switch', '--', $existing)
+            } else {
+                # New local branch. kashitakashi/alpha and test2220/alpha both end in "alpha",
+                # so when "alpha" is taken by another source the new one is "<remote>-alpha".
+                $remoteName = (Get-SysRemotes).Keys | Where-Object { $want.StartsWith("$_/") } |
+                    Sort-Object Length -Descending | Select-Object -First 1
+                $short = $want.Substring($remoteName.Length + 1)
+                $localName = if ($b.local -contains $short) { "$remoteName-$short" } else { $short }
+                if ($b.local -contains $localName) {
+                    return [pscustomobject]@{ ok = $false; code = 409; output = "A local branch named $localName already exists and tracks something else. Sort it out at the server's console." }
+                }
+                $gitArgs = @('switch', '-c', $localName, '--track', $want)
+            }
         } else {
             return [pscustomobject]@{ ok = $false; code = 404; output = 'Unknown branch. Fetch, then pick one from the list.' }
         }

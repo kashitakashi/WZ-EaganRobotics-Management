@@ -20,7 +20,8 @@ $(Use-PodePartialView -Path 'shared/nav')
                 <button type="button" class="btn btn-ghost" id="sysRefresh">Refresh</button>
             </div>
             <dl class="sys-kv" id="sysGit">
-                <dt>Branch</dt><dd id="sysBranch">Loading...</dd>
+                <dt>Source</dt><dd id="sysSource">Loading...</dd>
+                <dt>Branch</dt><dd id="sysBranch"></dd>
                 <dt>Commit</dt><dd id="sysCommit"></dd>
                 <dt>Tracking</dt><dd id="sysUpstream"></dd>
                 <dt>Remote</dt><dd id="sysRemote"></dd>
@@ -32,15 +33,22 @@ $(Use-PodePartialView -Path 'shared/nav')
                 <button type="button" class="btn" id="sysPull">Pull</button>
             </div>
             <div class="form sys-switch">
-                <div class="form-row">
-                    <label for="sysBranchPick">Switch branch</label>
-                    <select id="sysBranchPick"></select>
+                <div class="form-row split">
+                    <div>
+                        <label for="sysSourcePick">Source</label>
+                        <select id="sysSourcePick"></select>
+                    </div>
+                    <div>
+                        <label for="sysBranchPick">Branch</label>
+                        <select id="sysBranchPick"></select>
+                    </div>
                 </div>
                 <div class="toolbar">
                     <button type="button" class="btn" id="sysSwitch">Switch</button>
+                    <button type="button" class="btn btn-ghost" id="sysAddSource" hidden>Add this source</button>
                 </div>
             </div>
-            <p class="note">Pull only fast-forwards. Fetch first to see new commits and branches. After a pull or a switch, restart so the server runs the new code.</p>
+            <p class="note">Pull only fast-forwards. Fetch first to see new commits and branches. Pick a source and a branch to swap between the kashitakashi fork and the Test2220 repo. After a pull or a switch, restart so the server runs the new code.</p>
         </div>
 
         <div class="card sys-section">

@@ -48,18 +48,56 @@ function Get-SysLines([string]$text) {
     return @($text -split "`r?`n" | Where-Object { $_ -ne '' })
 }
 
-# Local branches and remote-tracking branches, for the branch picker and to check a switch request.
+# Local branches (with the remote branch each one tracks) and remote-tracking branches.
 function Get-SysBranches {
-    $r = Invoke-SysGit -GitArgs @('for-each-ref', '--format=%(refname)', 'refs/heads', 'refs/remotes')
+    $r = Invoke-SysGit -GitArgs @('for-each-ref', '--format=%(refname)%1f%(upstream:short)', 'refs/heads', 'refs/remotes')
     $local = [System.Collections.Generic.List[string]]::new()
     $remote = [System.Collections.Generic.List[string]]::new()
+    $tracking = @{}
     if ($r.ok) {
-        foreach ($ref in Get-SysLines $r.stdout) {
-            if ($ref.StartsWith('refs/heads/')) { $local.Add($ref.Substring(11)) }
+        foreach ($line in Get-SysLines $r.stdout) {
+            $ref, $up = $line -split [char]0x1f
+            if ($ref.StartsWith('refs/heads/')) {
+                $name = $ref.Substring(11)
+                $local.Add($name)
+                if ($up) { $tracking[$name] = $up }
+            }
             elseif ($ref.StartsWith('refs/remotes/') -and -not $ref.EndsWith('/HEAD')) { $remote.Add($ref.Substring(13)) }
         }
     }
-    return [pscustomobject]@{ local = @($local); remote = @($remote) }
+    return [pscustomobject]@{ local = @($local); remote = @($remote); tracking = $tracking }
+}
+
+# Same repository whatever the URL form: https or ssh, with or without .git or a user name.
+function ConvertTo-SysRepoKey([string]$url) {
+    $u = ([string]$url).Trim().ToLowerInvariant()
+    $u = $u -replace '^[a-z+]+://', '' -replace '^[^/@]+@', '' -replace '^([^/:]+):(?!\d)', '$1/'
+    return ($u -replace '/+$', '' -replace '\.git$', '')
+}
+
+# Git remotes on this server: name and fetch URL.
+function Get-SysRemotes {
+    $r = Invoke-SysGit -GitArgs @('remote', '-v')
+    $list = [ordered]@{}
+    foreach ($line in Get-SysLines $r.stdout) {
+        if ($line -match '^(\S+)\s+(\S+)\s+\(fetch\)$') { $list[$Matches[1]] = $Matches[2] }
+    }
+    return $list
+}
+
+# The code sources from sources.json, each with the git remote that points at it (if any).
+# $SysSourcesJson is read once by routes.ps1 and passed in with $using.
+function Get-SysSources([string]$SourcesJson) {
+    $remotes = Get-SysRemotes
+    $out = foreach ($s in @(($SourcesJson | ConvertFrom-Json).sources)) {
+        $key = ConvertTo-SysRepoKey $s.url
+        $remote = $null
+        foreach ($name in $remotes.Keys) {
+            if ((ConvertTo-SysRepoKey $remotes[$name]) -eq $key) { $remote = $name; break }
+        }
+        [pscustomobject]@{ id = [string]$s.id; label = [string]$s.label; url = [string]$s.url; remote = $remote }
+    }
+    return @($out)
 }
 
 # Tracked files with changes (untracked files such as ./data are left out).

@@ -1,0 +1,14 @@
+{
+    "sources": [
+        {
+            "id": "kashitakashi",
+            "label": "kashitakashi (fork)",
+            "url": "https://github.com/kashitakashi/WZ-EaganRobotics-Management.git"
+        },
+        {
+            "id": "test2220",
+            "label": "Test2220 (team repo)",
+            "url": "https://github.com/Test2220/WZ-EaganRobotics-Management.git"
+        }
+    ]
+}

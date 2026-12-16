@@ -6,6 +6,8 @@ Server admin page at `/system` (menu: System > Server Admin).
   and the last 20 commits.
 - **Fetch** (`git fetch --all --prune`), **Pull** (`git pull --ff-only`) and **Switch branch**
   (`git switch`, only to a branch that already exists locally or on a remote).
+- **Source**: swap the server between code sources listed in `sources.json`, by default the
+  kashitakashi fork and the Test2220 team repo. Pick a source, then a branch, then Switch.
 - **Restart** and **Shut down** the server. Both save Pode state first.
 
 Pull, switch, restart and shut down ask for confirmation on the page, and the API refuses them
@@ -22,6 +24,22 @@ fetch and pull).
 
 There is no login on this server, so anyone who can open the site can use this page.
 To turn it off on a machine, add `"System"` to `disabledModules` in `data/server.json`.
+
+## Sources (kashitakashi / Test2220)
+
+`module/System/sources.json` lists the GitHub repos the page offers. A source is matched to an
+existing git remote by URL (https or ssh, `.git` or not), so a clone of the fork shows its
+`origin` as "kashitakashi". A source with no remote yet shows **Add this source**, which runs
+`git remote add <id> <url>` with the URL from `sources.json` (the browser only sends the id) and
+fetches it. Fetch then covers every remote.
+
+Switching to a branch from another source creates a local branch tracking it. If the plain name
+is taken by another source (both repos have `alpha`), the new branch is named `<remote>-<branch>`,
+for example `test2220-alpha`. If a local branch already tracks the chosen remote branch, the
+switch uses it (Pull to bring it up to date).
+
+Code from a source that does not include this module has no `/system` page, so after a switch
+and restart onto it, switching back has to be done at the server's console.
 
 ## Restart: run the server with start-server.ps1
 

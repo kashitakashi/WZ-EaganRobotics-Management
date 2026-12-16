@@ -74,6 +74,83 @@
         });
     }
 
+    function sourceById(s, id) {
+        return (s.sources || []).filter(function (x) { return x.id === id; })[0] || null;
+    }
+
+    function option(sel, value, label) {
+        var o = document.createElement('option');
+        o.value = value;
+        o.textContent = label;
+        sel.appendChild(o);
+    }
+
+    // Source picker: the sources from sources.json, any other git remote, and the local branches.
+    function fillSources(s) {
+        var pick = el('sysSourcePick');
+        var keep = pick.value;
+        pick.innerHTML = '';
+        var known = [];
+        (s.sources || []).forEach(function (x) {
+            option(pick, 'src:' + x.id, x.label + (x.remote ? '' : ' (not added yet)'));
+            if (x.remote) { known.push(x.remote); }
+        });
+        (s.remotes || []).forEach(function (r) {
+            if (known.indexOf(r) < 0) { option(pick, 'remote:' + r, 'Remote ' + r); }
+        });
+        option(pick, 'local', 'On this server (local branches)');
+        var want = keep;
+        if (!want || !Array.prototype.some.call(pick.options, function (o) { return o.value === want; })) {
+            want = s.currentSource ? 'src:' + s.currentSource : (s.currentRemote ? 'remote:' + s.currentRemote : 'local');
+        }
+        pick.value = want;
+        fillBranches();
+    }
+
+    // Branch picker for the chosen source. Values are what /git/switch expects:
+    // "remote/branch" for a source's branch, or a local branch name.
+    function fillBranches() {
+        var s = lastStatus;
+        if (!s) { return; }
+        var pick = el('sysBranchPick');
+        var keep = pick.value;
+        var srcVal = el('sysSourcePick').value;
+        pick.innerHTML = '';
+        var addBtn = el('sysAddSource');
+        addBtn.hidden = true;
+        var remote = null;
+        if (srcVal.indexOf('src:') === 0) {
+            var x = sourceById(s, srcVal.slice(4));
+            if (x && !x.remote) {
+                addBtn.hidden = false;
+                option(pick, '', 'Add this source first');
+                pick.disabled = true;
+                el('sysSwitch').disabled = true;
+                return;
+            }
+            remote = x.remote;
+        } else if (srcVal.indexOf('remote:') === 0) {
+            remote = srcVal.slice(7);
+        }
+        pick.disabled = false;
+        if (!busy) { el('sysSwitch').disabled = false; }
+        if (remote) {
+            (s.branches.remote || []).forEach(function (r) {
+                if (r.indexOf(remote + '/') !== 0) { return; }
+                option(pick, r, r.slice(remote.length + 1) + (r === s.upstream ? ' (current)' : ''));
+            });
+            if (!pick.options.length) { option(pick, '', 'No branches yet, press Fetch'); pick.disabled = true; }
+        } else {
+            var tracking = s.branches.tracking || {};
+            (s.branches.local || []).forEach(function (n) {
+                option(pick, n, n + (n === s.branch ? ' (current)' : '') + (tracking[n] ? ', tracks ' + tracking[n] : ''));
+            });
+        }
+        var cur = remote ? s.upstream : s.branch;
+        var want = Array.prototype.some.call(pick.options, function (o) { return o.value === keep; }) ? keep : cur;
+        if (Array.prototype.some.call(pick.options, function (o) { return o.value === want; })) { pick.value = want; }
+    }
+
     function loadStatus() {
         return api('GET', '/api/system/git/status').then(function (s) {
             if (!s.success) {
@@ -102,26 +179,10 @@
             ch.textContent = s.changes.length ? s.changes.length + ' changed file(s): ' + s.changes.join(', ') : 'None';
             ch.className = s.changes.length ? 'sys-warn' : '';
 
-            var pick = el('sysBranchPick');
-            var keep = pick.value;
-            pick.innerHTML = '';
-            var local = s.branches.local || [], remote = s.branches.remote || [];
-            function group(label, names) {
-                if (!names.length) { return; }
-                var g = document.createElement('optgroup');
-                g.label = label;
-                names.forEach(function (n) {
-                    var o = document.createElement('option');
-                    o.value = n;
-                    o.textContent = n + (n === s.branch ? ' (current)' : '');
-                    g.appendChild(o);
-                });
-                pick.appendChild(g);
-            }
-            group('On this server', local);
-            // Remote branches that already have a local copy are listed once, under local.
-            group('Remote', remote.filter(function (r) { return local.indexOf(r.slice(r.indexOf('/') + 1)) < 0; }));
-            pick.value = keep && Array.prototype.some.call(pick.options, function (o) { return o.value === keep; }) ? keep : s.branch;
+            var src = el('sysSource');
+            var cur = sourceById(s, s.currentSource);
+            src.textContent = cur ? cur.label : (s.currentRemote ? 'Remote ' + s.currentRemote : 'None (local branch only)');
+            fillSources(s);
             if (!busy) { el('sysPull').disabled = !s.upstream; }
         });
     }
@@ -226,14 +287,28 @@
         });
     });
 
+    el('sysSourcePick').addEventListener('change', fillBranches);
+
     el('sysSwitch').addEventListener('click', function () {
         var branch = el('sysBranchPick').value;
-        if (!branch) { return; }
-        if (lastStatus && branch === lastStatus.branch) { say('Already on ' + branch, false); return; }
-        confirmBox('Switch branch?',
-            'Switch the server code from ' + ((lastStatus && lastStatus.branch) || 'the current branch') + ' to ' + branch + '. The running server keeps the old code until you restart it.',
-            'Switch to ' + branch, false).then(function (ok) {
+        if (!branch || !lastStatus) { return; }
+        if (branch === lastStatus.branch || branch === lastStatus.upstream) { say('Already on ' + branch, false); return; }
+        var srcSel = el('sysSourcePick');
+        var srcLabel = srcSel.options[srcSel.selectedIndex].textContent;
+        confirmBox('Switch the server code?',
+            'Switch from ' + (lastStatus.upstream || lastStatus.branch) + ' to ' + branch + ' (' + srcLabel + '). The running server keeps the old code until you restart it.',
+            'Switch', false).then(function (ok) {
             if (ok) { runGit('Switch', '/api/system/git/switch', { confirm: 'switch', branch: branch }); }
+        });
+    });
+
+    el('sysAddSource').addEventListener('click', function () {
+        var x = sourceById(lastStatus || {}, el('sysSourcePick').value.slice(4));
+        if (!x) { return; }
+        confirmBox('Add ' + x.label + '?',
+            'Add ' + x.url + ' as a git remote on the server and fetch its branches. Nothing is switched yet.',
+            'Add source', false).then(function (ok) {
+            if (ok) { runGit('Add source', '/api/system/git/source', { confirm: 'source', id: x.id }); }
         });
     });
 

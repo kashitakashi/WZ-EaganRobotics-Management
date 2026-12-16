@@ -7,6 +7,7 @@
 #          POST /api/system/git/fetch   git fetch --all --prune
 #          POST /api/system/git/pull    { confirm: "pull" }            git pull --ff-only
 #          POST /api/system/git/switch  { confirm: "switch", branch }  git switch <known branch>
+#          POST /api/system/git/source  { confirm: "source", id }      add a source from sources.json as a remote, fetch it
 #          POST /api/system/restart     { confirm: "restart" }
 #          POST /api/system/shutdown    { confirm: "shutdown" }
 #
@@ -16,6 +17,8 @@
 # The helpers are read once here and handed to each route with $using, so the routes keep
 # working after a pull or branch switch changes (or removes) the files on disk.
 $SysCommonCode = Get-Content -Path './module/System/System-Common.ps1' -Raw
+# Code sources (GitHub repos) the page offers, e.g. the kashitakashi fork and the Test2220 repo.
+$SysSourcesJson = Get-Content -Path './module/System/sources.json' -Raw
 
 Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'system/index' }
 
@@ -26,6 +29,7 @@ Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Post -Path '/git/fetch'  -FilePath './module/System/api/git-fetch.ps1'
     Add-PodeRoute -Method Post -Path '/git/pull'   -FilePath './module/System/api/git-pull.ps1'
     Add-PodeRoute -Method Post -Path '/git/switch' -FilePath './module/System/api/git-switch.ps1'
+    Add-PodeRoute -Method Post -Path '/git/source' -FilePath './module/System/api/git-source.ps1'
     Add-PodeRoute -Method Post -Path '/restart'    -FilePath './module/System/api/restart.ps1'
     Add-PodeRoute -Method Post -Path '/shutdown'   -FilePath './module/System/api/shutdown.ps1'
 }
