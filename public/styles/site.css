@@ -402,3 +402,9 @@ input[type="range"] { width: 100%; }
   .fk-grid { grid-template-columns: 1fr; }
   .fk-actions { white-space: normal; }
 }
+
+/* ---------- Test Arena (/arena/Test) ---------- */
+.test-pill { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 600; background: var(--surface-2); color: var(--muted); }
+.test-pill.on { background: rgba(22, 163, 74, .2); color: #4ade80; }
+#Teston.active { background: var(--ok); color: #fff; }
+#Testoff.active { background: var(--surface-2); color: var(--text); outline: 2px solid var(--border); }
