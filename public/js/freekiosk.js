@@ -44,6 +44,34 @@
         });
     }
 
+    // Red 1-3 / Blue 1-3 buttons that fill a URL box with that station's sign page.
+    function fillStations() {
+        Array.prototype.forEach.call(document.querySelectorAll('[data-fk-fill]'), function (box) {
+            var target = el(box.getAttribute('data-fk-fill'));
+            if (!target) { return; }
+            var smallLabel = document.createElement('label');
+            smallLabel.className = 'fk-check';
+            var small = document.createElement('input');
+            small.type = 'checkbox';
+            smallLabel.appendChild(small);
+            smallLabel.appendChild(document.createTextNode(' Number only'));
+            [['R1', 'Red 1'], ['R2', 'Red 2'], ['R3', 'Red 3'], ['B1', 'Blue 1'], ['B2', 'Blue 2'], ['B3', 'Blue 3']].forEach(function (st) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'btn ' + (st[0].charAt(0) === 'R' ? 'btn-red' : 'btn-blue');
+                b.textContent = st[1];
+                b.setAttribute('data-fk-station', st[0]);
+                b.addEventListener('click', function () {
+                    target.value = window.location.origin + '/arena/station/' + st[0] + (small.checked ? '?small=1' : '');
+                    target.dispatchEvent(new Event('input', { bubbles: true }));
+                    target.focus();
+                });
+                box.appendChild(b);
+            });
+            box.appendChild(smallLabel);
+        });
+    }
+
     function pill(node, online, text) {
         node.textContent = text || (online ? 'online' : 'offline');
         node.className = 'fk-pill ' + (online ? 'on' : 'off');
@@ -345,6 +373,7 @@
     }
 
     fillPages();
+    fillStations();
     if (page === 'list') { initList(); }
     if (page === 'device') { initDevice(); }
 })();

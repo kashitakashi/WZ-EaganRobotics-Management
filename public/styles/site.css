@@ -391,6 +391,9 @@ option { padding: .25rem .35rem; }
 .fk-shot { display: block; max-width: 100%; margin-top: .75rem; border: 1px solid var(--border); border-radius: 8px; }
 .fk-check { display: flex; gap: .5rem; align-items: center; color: var(--muted); }
 .fk-msg { min-height: 1.5em; font-weight: 600; }
+.fk-label { font-weight: 600; font-size: .9rem; color: var(--muted); }
+.fk-stations .btn { min-width: 5.5rem; }
+.fk-stations .fk-check { margin-left: .25rem; }
 .fk-msg.ok { color: #4ade80; }
 .fk-msg.error { color: #f87171; }
 input[type="range"] { width: 100%; }
