@@ -29,6 +29,10 @@ $(Use-PodePartialView -Path 'shared/nav')
                     <label for="fkUrl">URL</label>
                     <input type="url" id="fkUrl" list="fkPages" />
                 </div>
+                <div class="form-row">
+                    <span class="fk-label">Station sign</span>
+                    <div class="toolbar fk-stations" data-fk-fill="fkUrl" data-fk-send="fkSendUrl"></div>
+                </div>
                 <div class="toolbar">
                     <button type="button" class="btn" id="fkSendUrl">Open URL</button>
                     <button type="button" class="btn btn-ghost" data-fk-action="reload">Reload page</button>

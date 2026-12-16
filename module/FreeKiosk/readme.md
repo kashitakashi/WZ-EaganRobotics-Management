@@ -17,6 +17,9 @@ On each tablet: tap the secret button 5 times, enter the PIN, open **Advanced**,
 | `/kiosk/:id` | One kiosk: status, open a URL, reload, clear cache, screen, brightness, auto brightness, screensaver, volume, beep, toast, text-to-speech, screenshot, restart app, PIN screen, lock, reboot, edit or remove |
 
 The URL boxes suggest this server's own display pages (station signs, fullscreen, overlay).
+On a kiosk's page, the Red 1-3 / Blue 1-3 buttons send that station's sign page
+(`/arena/station/R1` ...) to the tablet straight away; tick **Number only** first to add `?small=1`.
+On `/kiosk`, each row's **Station sign** menu does the same for that kiosk.
 They use the address the page was opened with, so open `/kiosk` by the server's IP.
 
 ## API (this server)
