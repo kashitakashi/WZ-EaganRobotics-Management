@@ -20,7 +20,7 @@ module/
    so a module's routes can use state created by another module.
 2. Modules load by `order` in `module.json` (lowest first, default 100), then by folder name.
 
-Current modules: arena (10), Game2026 (20), Stacklight (30), music (40).
+Current modules: arena (10), Game2026 (20), Stacklight (30), music (40), StationDisplay (50), FreeKiosk (60).
 
 ## module.json
 

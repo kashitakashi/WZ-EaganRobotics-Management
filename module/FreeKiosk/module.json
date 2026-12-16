@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 60,
+    "description": "Register FreeKiosk tablets and manage them remotely (URL, reload, screen, brightness, volume, reboot)"
+}

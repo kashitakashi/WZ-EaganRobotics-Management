@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Kiosk' })
+    <script src="/js/freekiosk.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview" data-fk-page="device" data-fk-id="$($data.id)">
+    <div class="page-header">
+        <h1 id="fkTitle">Kiosk</h1>
+        <p><span id="fkSubtitle"></span> <span class="fk-pill" id="fkOnline">checking</span> <a href="/kiosk">All kiosks</a></p>
+    </div>
+    <p class="fk-msg" id="fkMsg" role="status"></p>
+
+    <div class="fk-grid">
+        <div class="card fk-section">
+            <div class="toolbar fk-head">
+                <h3>Status</h3>
+                <button type="button" class="btn btn-ghost" id="fkRefresh">Refresh</button>
+            </div>
+            <dl class="fk-kv" id="fkStatus"><dt>Status</dt><dd>Loading...</dd></dl>
+        </div>
+
+        <div class="card fk-section">
+            <h3>Display</h3>
+            <div class="form">
+                <div class="form-row">
+                    <label for="fkUrl">URL</label>
+                    <input type="url" id="fkUrl" list="fkPages" />
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn" id="fkSendUrl">Open URL</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="reload">Reload page</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="clearCache">Clear cache and reload</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fk-section">
+            <h3>Screen</h3>
+            <div class="form">
+                <div class="toolbar">
+                    <button type="button" class="btn btn-ghost" data-fk-action="screenOn">Screen on</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="screenOff">Screen off</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="wake">Wake</button>
+                </div>
+                <div class="form-row">
+                    <label for="fkBrightness">Brightness <output id="fkBrightnessOut">-</output>%</label>
+                    <input type="range" id="fkBrightness" min="0" max="100" step="1" />
+                </div>
+                <div class="toolbar">
+                    <span class="label">Auto brightness</span>
+                    <button type="button" class="btn btn-ghost" data-fk-action="autoBrightnessOn">On</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="autoBrightnessOff">Off</button>
+                </div>
+                <div class="toolbar">
+                    <span class="label">Screensaver</span>
+                    <button type="button" class="btn btn-ghost" data-fk-action="screensaverOn">On</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="screensaverOff">Off</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fk-section">
+            <h3>Sound and messages</h3>
+            <div class="form">
+                <div class="form-row">
+                    <label for="fkVolume">Volume <output id="fkVolumeOut">-</output>%</label>
+                    <input type="range" id="fkVolume" min="0" max="100" step="1" />
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn btn-ghost" data-fk-action="beep">Beep</button>
+                    <button type="button" class="btn btn-ghost" data-fk-action="audioStop">Stop audio</button>
+                </div>
+                <div class="form-row">
+                    <label for="fkText">Message</label>
+                    <input type="text" id="fkText" maxlength="300" placeholder="Field reset in 2 minutes" />
+                </div>
+                <div class="toolbar">
+                    <button type="button" class="btn btn-ghost" data-fk-text="toast">Show on screen</button>
+                    <button type="button" class="btn btn-ghost" data-fk-text="tts">Speak</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card fk-section">
+            <h3>Screenshot</h3>
+            <div class="toolbar">
+                <button type="button" class="btn btn-ghost" id="fkShotBtn">Take screenshot</button>
+            </div>
+            <img class="fk-shot" id="fkShot" alt="Kiosk screenshot" hidden />
+        </div>
+
+        <div class="card fk-section">
+            <h3>System</h3>
+            <div class="toolbar">
+                <button type="button" class="btn btn-ghost" data-fk-action="restartUi">Restart app</button>
+                <button type="button" class="btn btn-ghost" data-fk-action="openSettings">Show PIN screen</button>
+                <button type="button" class="btn btn-ghost" data-fk-action="lock" data-fk-confirm="Lock this tablet's screen?">Lock</button>
+                <button type="button" class="btn btn-danger" data-fk-action="reboot" data-fk-confirm="Reboot this tablet?">Reboot</button>
+            </div>
+            <p class="note">Lock needs Device Admin or the accessibility service. Reboot needs Device Owner mode.</p>
+        </div>
+
+        <div class="card fk-section">
+            <h3>Kiosk settings</h3>
+            <form class="form" id="fkEdit" autocomplete="off">
+                <div class="form-row split">
+                    <div>
+                        <label for="fkName">Name</label>
+                        <input type="text" id="fkName" name="name" />
+                    </div>
+                    <div>
+                        <label for="fkLocation">Location</label>
+                        <input type="text" id="fkLocation" name="location" />
+                    </div>
+                </div>
+                <div class="form-row split">
+                    <div>
+                        <label for="fkHost">Tablet IP or host name</label>
+                        <input type="text" id="fkHost" name="host" required />
+                    </div>
+                    <div>
+                        <label for="fkPort">REST API port</label>
+                        <input type="number" id="fkPort" name="port" min="1" max="65535" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <label for="fkKey">API key (<span id="fkKeyState">leave blank to keep</span>)</label>
+                    <input type="password" id="fkKey" name="apiKey" autocomplete="new-password" />
+                </div>
+                <label class="fk-check"><input type="checkbox" id="fkClearKey" name="clearKey" value="true" /> Remove the saved API key</label>
+                <div class="toolbar">
+                    <input type="submit" class="btn-submit" value="Save" />
+                    <button type="button" class="btn btn-danger" id="fkRemove">Remove kiosk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <datalist id="fkPages"></datalist>
+</main>
+</body>
+</html>

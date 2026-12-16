@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Kiosks' })
+    <script src="/js/freekiosk.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview" data-fk-page="list">
+    <div class="page-header">
+        <h1>Kiosks</h1>
+        <p>FreeKiosk tablets: register them, check them and change what they show</p>
+    </div>
+    <p class="fk-msg" id="fkMsg" role="status"></p>
+
+    <div class="card fk-section">
+        <div class="toolbar fk-head">
+            <h3>Registered kiosks</h3>
+            <button type="button" class="btn btn-ghost" id="fkRefresh">Refresh</button>
+        </div>
+        <table class="data-table" id="fkTable">
+            <thead>
+                <tr><th>Name</th><th>Address</th><th>Status</th><th>Showing</th><th></th></tr>
+            </thead>
+            <tbody id="fkRows">
+                <tr><td colspan="5" class="note">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card fk-section">
+        <h3>Send to every kiosk</h3>
+        <div class="form">
+            <div class="form-row">
+                <label for="fkAllUrl">Display URL</label>
+                <input type="url" id="fkAllUrl" list="fkPages" placeholder="http://server/arena/final" />
+            </div>
+            <div class="toolbar">
+                <button type="button" class="btn" data-fk-all="url">Open URL on all</button>
+                <button type="button" class="btn btn-ghost" data-fk-all="reload">Reload all</button>
+                <button type="button" class="btn btn-ghost" data-fk-all="wake">Wake all</button>
+                <button type="button" class="btn btn-ghost" data-fk-all="screenOn">Screens on</button>
+                <button type="button" class="btn btn-ghost" data-fk-all="screenOff">Screens off</button>
+            </div>
+            <p class="note">Suggestions point at this server as you opened it. Open this page by the server's IP address, not localhost, so the tablets can reach the links.</p>
+        </div>
+    </div>
+
+    <div class="card fk-section">
+        <h3>Register a kiosk</h3>
+        <form class="form" id="fkRegister" autocomplete="off">
+            <div class="form-row split">
+                <div>
+                    <label for="fkName">Name</label>
+                    <input type="text" id="fkName" name="name" placeholder="Red 1 sign" />
+                </div>
+                <div>
+                    <label for="fkLocation">Location (optional)</label>
+                    <input type="text" id="fkLocation" name="location" placeholder="Red driver station" />
+                </div>
+            </div>
+            <div class="form-row split">
+                <div>
+                    <label for="fkHost">Tablet IP or host name</label>
+                    <input type="text" id="fkHost" name="host" placeholder="10.0.100.51" required />
+                </div>
+                <div>
+                    <label for="fkPort">REST API port</label>
+                    <input type="number" id="fkPort" name="port" value="8080" min="1" max="65535" />
+                </div>
+            </div>
+            <div class="form-row">
+                <label for="fkKey">API key (blank if none is set on the tablet)</label>
+                <input type="password" id="fkKey" name="apiKey" autocomplete="new-password" />
+            </div>
+            <div class="form-row">
+                <input type="submit" class="btn-submit" value="Register kiosk" />
+            </div>
+            <p class="note">On the tablet: tap the secret button 5 times, enter the PIN, open Advanced and turn on Enable REST API.</p>
+        </form>
+    </div>
+
+    <datalist id="fkPages"></datalist>
+</main>
+</body>
+</html>
