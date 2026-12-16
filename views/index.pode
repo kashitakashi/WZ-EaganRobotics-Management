@@ -42,6 +42,7 @@ $(Use-PodePartialView -Path 'shared/nav')
         <div class="tiles">
             <a class="tile display" href="/arena/Audiance/game" target="_blank"><strong>Audience Overlay</strong><small>Green-screen score bug for the stream</small></a>
             <a class="tile display" href="/arena/final" target="_blank"><strong>Fullscreen Display</strong><small>Audience score screen with hub shift arrows</small></a>
+            <a class="tile tool" href="/kiosk"><strong>Kiosks</strong><small>FreeKiosk tablets: change URL, reload, screen and volume</small></a>
         </div>
     </section>
 
