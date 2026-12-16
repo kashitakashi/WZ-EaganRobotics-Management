@@ -394,6 +394,7 @@ option { padding: .25rem .35rem; }
 .fk-label { font-weight: 600; font-size: .9rem; color: var(--muted); }
 .fk-stations .btn { min-width: 5.5rem; }
 .fk-stations .fk-check { margin-left: .25rem; }
+.fk-actions .fk-station-pick { width: auto; display: inline-block; vertical-align: middle; }
 .fk-msg.ok { color: #4ade80; }
 .fk-msg.error { color: #f87171; }
 input[type="range"] { width: 100%; }

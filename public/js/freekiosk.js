@@ -44,7 +44,14 @@
         });
     }
 
-    // Red 1-3 / Blue 1-3 buttons that fill a URL box with that station's sign page.
+    var STATIONS = [['R1', 'Red 1'], ['R2', 'Red 2'], ['R3', 'Red 3'], ['B1', 'Blue 1'], ['B2', 'Blue 2'], ['B3', 'Blue 3']];
+
+    function stationUrl(code, small) {
+        return window.location.origin + '/arena/station/' + code + (small ? '?small=1' : '');
+    }
+
+    // Red 1-3 / Blue 1-3 buttons that put a station's sign page in a URL box and,
+    // with data-fk-send, press that send button straight away.
     function fillStations() {
         Array.prototype.forEach.call(document.querySelectorAll('[data-fk-fill]'), function (box) {
             var target = el(box.getAttribute('data-fk-fill'));
@@ -55,16 +62,17 @@
             small.type = 'checkbox';
             smallLabel.appendChild(small);
             smallLabel.appendChild(document.createTextNode(' Number only'));
-            [['R1', 'Red 1'], ['R2', 'Red 2'], ['R3', 'Red 3'], ['B1', 'Blue 1'], ['B2', 'Blue 2'], ['B3', 'Blue 3']].forEach(function (st) {
+            var sendBtn = el(box.getAttribute('data-fk-send') || '');
+            STATIONS.forEach(function (st) {
                 var b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'btn ' + (st[0].charAt(0) === 'R' ? 'btn-red' : 'btn-blue');
                 b.textContent = st[1];
                 b.setAttribute('data-fk-station', st[0]);
                 b.addEventListener('click', function () {
-                    target.value = window.location.origin + '/arena/station/' + st[0] + (small.checked ? '?small=1' : '');
+                    target.value = stationUrl(st[0], small.checked);
                     target.dispatchEvent(new Event('input', { bubbles: true }));
-                    target.focus();
+                    if (sendBtn) { sendBtn.click(); } else { target.focus(); }
                 });
                 box.appendChild(b);
             });
@@ -175,7 +183,29 @@
                     });
                     var manage = document.createElement('a');
                     manage.className = 'btn'; manage.href = '/kiosk/' + k.id; manage.textContent = 'Manage';
-                    act.appendChild(reload); act.appendChild(manage);
+                    // Station sign picker: choosing one sends that sign to this kiosk at once.
+                    var pick = document.createElement('select');
+                    pick.className = 'fk-station-pick';
+                    pick.setAttribute('aria-label', 'Show a station sign on ' + k.name);
+                    var first = document.createElement('option');
+                    first.value = ''; first.textContent = 'Station sign...';
+                    pick.appendChild(first);
+                    STATIONS.forEach(function (st) {
+                        var o = document.createElement('option');
+                        o.value = st[0]; o.textContent = st[1];
+                        pick.appendChild(o);
+                    });
+                    pick.addEventListener('change', function () {
+                        if (!pick.value) { return; }
+                        var label = pick.options[pick.selectedIndex].textContent;
+                        say(k.name + ': sending ' + label + ' sign...');
+                        api('POST', '/api/kiosk/' + k.id + '/command', { action: 'url', url: stationUrl(pick.value, false) }).then(function (res) {
+                            say(res.success ? k.name + ': now showing ' + label : k.name + ': ' + res.error, !res.success);
+                            pick.value = '';
+                            if (res.success) { setTimeout(load, 1500); }
+                        });
+                    });
+                    act.appendChild(pick); act.appendChild(reload); act.appendChild(manage);
                     tr.appendChild(act);
                     rows.appendChild(tr);
                     loadStatus(k, { state: state, showing: showing });

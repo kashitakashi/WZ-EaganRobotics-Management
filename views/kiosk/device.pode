@@ -31,7 +31,7 @@ $(Use-PodePartialView -Path 'shared/nav')
                 </div>
                 <div class="form-row">
                     <span class="fk-label">Station sign</span>
-                    <div class="toolbar fk-stations" data-fk-fill="fkUrl"></div>
+                    <div class="toolbar fk-stations" data-fk-fill="fkUrl" data-fk-send="fkSendUrl"></div>
                 </div>
                 <div class="toolbar">
                     <button type="button" class="btn" id="fkSendUrl">Open URL</button>

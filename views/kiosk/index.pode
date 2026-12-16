@@ -35,10 +35,6 @@ $(Use-PodePartialView -Path 'shared/nav')
                 <label for="fkAllUrl">Display URL</label>
                 <input type="url" id="fkAllUrl" list="fkPages" placeholder="http://server/arena/final" />
             </div>
-            <div class="form-row">
-                <span class="fk-label">Station sign</span>
-                <div class="toolbar fk-stations" data-fk-fill="fkAllUrl"></div>
-            </div>
             <div class="toolbar">
                 <button type="button" class="btn" data-fk-all="url">Open URL on all</button>
                 <button type="button" class="btn btn-ghost" data-fk-all="reload">Reload all</button>
