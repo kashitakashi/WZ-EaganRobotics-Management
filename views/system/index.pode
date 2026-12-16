@@ -48,7 +48,7 @@ $(Use-PodePartialView -Path 'shared/nav')
                     <button type="button" class="btn btn-ghost" id="sysAddSource" hidden>Add this source</button>
                 </div>
             </div>
-            <p class="note">Pull only fast-forwards. Fetch first to see new commits and branches. Pick a source and a branch to swap between the kashitakashi fork and the Test2220 repo. After a pull or a switch, restart so the server runs the new code.</p>
+            <p class="note">Pull only fast-forwards. Fetch first to see new commits and branches. Pick a source and a branch to swap between Stable (Test2220) and Rapid testing (kashitakashi). After a pull or a switch, restart so the server runs the new code.</p>
         </div>
 
         <div class="card sys-section">

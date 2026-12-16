@@ -74,6 +74,9 @@
         });
     }
 
+    // "Stable: Test2220 (team repo)" when sources.json gives the source a channel.
+    function sourceName(x) { return (x.channel ? x.channel + ': ' : '') + x.label; }
+
     function sourceById(s, id) {
         return (s.sources || []).filter(function (x) { return x.id === id; })[0] || null;
     }
@@ -92,7 +95,7 @@
         pick.innerHTML = '';
         var known = [];
         (s.sources || []).forEach(function (x) {
-            option(pick, 'src:' + x.id, x.label + (x.remote ? '' : ' (not added yet)'));
+            option(pick, 'src:' + x.id, sourceName(x) + (x.remote ? '' : ' (not added yet)'));
             if (x.remote) { known.push(x.remote); }
         });
         (s.remotes || []).forEach(function (r) {
@@ -183,7 +186,7 @@
 
             var src = el('sysSource');
             var cur = sourceById(s, s.currentSource);
-            src.textContent = cur ? cur.label : (s.currentRemote ? 'Remote ' + s.currentRemote : 'None (local branch only)');
+            src.textContent = cur ? sourceName(cur) : (s.currentRemote ? 'Remote ' + s.currentRemote : 'None (local branch only)');
             fillSources(s);
             if (!busy) { el('sysPull').disabled = !s.upstream; }
         });
@@ -307,7 +310,7 @@
     el('sysAddSource').addEventListener('click', function () {
         var x = sourceById(lastStatus || {}, el('sysSourcePick').value.slice(4));
         if (!x) { return; }
-        confirmBox('Add ' + x.label + '?',
+        confirmBox('Add ' + sourceName(x) + '?',
             'Add ' + x.url + ' as a git remote on the server and fetch its branches. Nothing is switched yet.',
             'Add source', false).then(function (ok) {
             if (ok) { runGit('Add source', '/api/system/git/source', { confirm: 'source', id: x.id }); }

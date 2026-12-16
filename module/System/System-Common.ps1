@@ -95,7 +95,7 @@ function Get-SysSources([string]$SourcesJson) {
         foreach ($name in $remotes.Keys) {
             if ((ConvertTo-SysRepoKey $remotes[$name]) -eq $key) { $remote = $name; break }
         }
-        [pscustomobject]@{ id = [string]$s.id; label = [string]$s.label; url = [string]$s.url; remote = $remote }
+        [pscustomobject]@{ id = [string]$s.id; label = [string]$s.label; channel = [string]$s.channel; url = [string]$s.url; remote = $remote }
     }
     return @($out)
 }
