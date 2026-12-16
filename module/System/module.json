@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 90,
+    "description": "Server admin page: git status, fetch, pull and branch switch, plus restart and shut down of the Pode server"
+}

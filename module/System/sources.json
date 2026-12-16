@@ -1,0 +1,16 @@
+{
+    "sources": [
+        {
+            "id": "test2220",
+            "label": "Test2220 (team repo)",
+            "channel": "Stable",
+            "url": "https://github.com/Test2220/WZ-EaganRobotics-Management.git"
+        },
+        {
+            "id": "kashitakashi",
+            "label": "kashitakashi (fork)",
+            "channel": "Rapid testing",
+            "url": "https://github.com/kashitakashi/WZ-EaganRobotics-Management.git"
+        }
+    ]
+}

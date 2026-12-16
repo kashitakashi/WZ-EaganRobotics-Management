@@ -481,3 +481,30 @@ input[type="range"] { width: 100%; }
 /* the button for the current state is lit: On in green, Off in red */
 #Teston.active { background: var(--ok); color: #fff; }
 #Testoff.active { background: var(--red); color: #fff; }
+
+/* ---------- System module (/system) ---------- */
+.sys-section { margin-bottom: 1rem; }
+.sys-section h3 { margin: 0 0 .75rem; }
+.sys-head { justify-content: space-between; margin-bottom: .5rem; }
+.sys-head h3 { margin: 0; }
+.sys-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); align-items: start; margin-bottom: 1rem; }
+.sys-grid .sys-section { margin-bottom: 0; }
+.sys-kv { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0 0 1rem; }
+.sys-kv dt { color: var(--muted); }
+.sys-kv dd { margin: 0; overflow-wrap: anywhere; }
+.sys-actions { margin-bottom: 1rem; }
+.sys-switch { margin-bottom: .75rem; }
+.sys-msg { min-height: 1.5em; font-weight: 600; }
+.sys-msg.ok { color: #4ade80; }
+.sys-msg.error { color: #f87171; }
+.sys-warn { color: #fbbf24; }
+#mainview button:disabled { opacity: .5; cursor: not-allowed; }
+#mainview [hidden] { display: none !important; }
+.sys-out { margin: 0; padding: .75rem; max-height: 18rem; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; white-space: pre-wrap; font-size: .85rem; }
+.sys-dialog { max-width: 28rem; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.sys-dialog::backdrop { background: rgba(0, 0, 0, .6); }
+.sys-dialog h3 { margin: 0 0 .5rem; }
+.sys-dialog-buttons { justify-content: flex-end; margin-top: 1rem; }
+@media (max-width: 700px) {
+  .sys-grid { grid-template-columns: 1fr; }
+}
