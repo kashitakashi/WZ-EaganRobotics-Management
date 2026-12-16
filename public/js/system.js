@@ -147,8 +147,10 @@
             });
         }
         var cur = remote ? s.upstream : s.branch;
-        var want = Array.prototype.some.call(pick.options, function (o) { return o.value === keep; }) ? keep : cur;
-        if (Array.prototype.some.call(pick.options, function (o) { return o.value === want; })) { pick.value = want; }
+        function has(v) { return Array.prototype.some.call(pick.options, function (o) { return o.value === v; }); }
+        // Keep the operator's pick, else the current branch, else the source's alpha branch.
+        var want = has(keep) ? keep : (has(cur) ? cur : (remote && has(remote + '/alpha') ? remote + '/alpha' : ''));
+        if (want) { pick.value = want; }
     }
 
     function loadStatus() {
