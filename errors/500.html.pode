@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+    Custom 500 page. Pode picks this up from ./errors automatically for any
+    500 it renders as HTML (an unhandled exception in a route, or a route that
+    sets status 500 without writing a body).
+
+    The meme video only plays when the request came from a browser page load
+    (Accept header includes text/html). fetch/ajax/API callers get a plain
+    error block with no video. Page JS lives in /js/error-500.js so the Pode
+    view engine never sees a dollar sign in script code.
+-->
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>$($data.Status.Code) | Something went terribly wrong</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <style>
+        html, body { margin: 0; padding: 0; background: #0f172a; color: #e2e8f0;
+            font-family: -apple-system, system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+        main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; text-align: center; }
+        h1 { font-size: 2.2em; margin: 0.4em 0 0.2em; }
+        .code { color: #f59e0b; }
+        .url { color: #94a3b8; word-break: break-all; margin: 0 0 1.2em; }
+        .video-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000;
+            border-radius: 10px; overflow: hidden; }
+        .video-wrap iframe, #wz-player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        .tap { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+            flex-direction: column; gap: 0.4em; background: rgba(15, 23, 42, 0.55); color: #fff;
+            font-size: 2em; font-weight: 700; border: 0; cursor: pointer; width: 100%; }
+        .tap small { font-size: 0.5em; font-weight: 400; color: #e2e8f0; }
+        .tap.show { display: flex; }
+        .links { margin-top: 1em; }
+        .links a { color: #60a5fa; margin: 0 0.6em; }
+        pre { text-align: left; background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+            padding: 1em; overflow: auto; max-height: 20em; margin-top: 2em; }
+        body.plain .video-wrap { display: none; }
+    </style>
+</head>
+<body class="$(if (([string]$WebEvent.Request.Headers['Accept']) -match 'text/html') { 'meme' } else { 'plain' })">
+<main>
+    <h1><span class="code">$($data.Status.Code)</span> Something went terribly wrong</h1>
+    <p class="url">$($data.Status.Description) &middot; $($data.Url)</p>
+
+    <div class="video-wrap">
+        <div id="wz-player" data-video="t3otBjVZzT0"></div>
+        <button type="button" class="tap" id="wz-tap">
+            &#9654; Click to play
+            <small>Your browser blocked autoplay with sound</small>
+        </button>
+    </div>
+
+    <p class="links">
+        <a href="javascript:history.back()">Go back</a>
+        <a href="/">Home</a>
+        <a href="https://www.youtube.com/watch?v=t3otBjVZzT0" target="_blank" rel="noopener">Watch on YouTube</a>
+    </p>
+
+    $(if ($null -ne $data.Exception) {
+        '<pre>' + $data.Exception.Message + [Environment]::NewLine + $data.Exception.Line + [Environment]::NewLine + $data.Exception.StackTrace + [Environment]::NewLine + '    + ' + $data.Exception.Category + '</pre>'
+    })
+</main>
+<script src="/js/error-500.js"></script>
+</body>
+</html>
