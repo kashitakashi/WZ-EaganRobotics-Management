@@ -14,7 +14,7 @@ $(Use-PodePartialView -Path 'shared/nav')
   <div class="grid" style="grid-template-columns: minmax(240px, 1fr) minmax(420px, 3fr); align-items: start;">
     <div class="grid">
       <div class="card" id="testModecontainer">
-        <div class="toolbar" style="justify-content: space-between;">
+        <div class="toolbar" style="justify-content: space-between; margin-bottom: 1rem;">
           <h3 style="margin: 0;">Test Mode</h3>
           <span id="testModeStatus" class="test-pill">...</span>
         </div>
