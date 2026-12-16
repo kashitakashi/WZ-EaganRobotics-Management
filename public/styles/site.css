@@ -73,6 +73,8 @@ h3 { font-size: 1.05rem; color: var(--muted); text-transform: uppercase; letter-
 .site-brand img { width: 28px; height: 28px; }
 .site-brand span { color: var(--accent); }
 
+.menu-toggle { display: none; }
+
 .site-menu {
   display: flex;
   align-items: center;
@@ -81,23 +83,59 @@ h3 { font-size: 1.05rem; color: var(--muted); text-transform: uppercase; letter-
   flex: 1;
 }
 
-.menu-group {
-  display: flex;
-  align-items: center;
-  gap: .15rem;
-  padding-left: .6rem;
-  margin-left: .35rem;
-  border-left: 1px solid var(--border);
-}
-.menu-group:first-child { border-left: 0; margin-left: 0; padding-left: 0; }
+/* Each section is a dropdown: tap/click the label to open it,
+   or hover on devices with a mouse. */
+.menu-group { position: relative; }
 
 .menu-label {
-  color: var(--muted);
-  font-size: .7rem;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  margin-right: .3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+  padding: .4rem .65rem;
+  border-radius: 6px;
+  cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.menu-label::after {
+  content: "";
+  width: .4em;
+  height: .4em;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: translateY(-.15em) rotate(45deg);
+  transition: transform .15s;
+}
+.menu-label:hover, .menu-group.open > .menu-label { background: var(--surface-2); }
+.menu-group.open > .menu-label::after { transform: translateY(.1em) rotate(-135deg); }
+.menu-group.has-active > .menu-label { box-shadow: inset 0 -3px 0 var(--accent); }
+
+.menu-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 180px;
+  padding: .35rem;
+  margin-top: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45);
+  flex-direction: column;
+  z-index: 110;
+}
+.menu-group.open > .menu-panel { display: flex; }
+@media (hover: hover) and (min-width: 901px) {
+  .menu-group:hover > .menu-panel { display: flex; }
+  /* Bridge the small gap so the panel does not close while moving the mouse into it. */
+  .menu-panel::before { content: ""; position: absolute; left: 0; right: 0; top: -6px; height: 6px; }
 }
 
 .site-menu a {
@@ -108,10 +146,46 @@ h3 { font-size: 1.05rem; color: var(--muted); text-transform: uppercase; letter-
   font-size: .9rem;
   white-space: nowrap;
 }
+.menu-panel a { padding: .55rem .7rem; }
 .site-menu a:hover { background: var(--surface-2); }
 .site-menu a.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .site-menu a[target="_blank"]::after { content: " \2197"; color: var(--muted); font-size: .8em; }
 .site-menu a.active[target="_blank"]::after { color: inherit; }
+
+/* Phones and narrow tablets: a Menu button opens the sections as a stacked list. */
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: inline-flex;
+    margin-left: auto;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font: inherit;
+    font-size: .95rem;
+    padding: .45rem .8rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .site-menu {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: .25rem 0 .5rem;
+  }
+  .site-nav.menu-open .site-menu { display: flex; }
+  .site-menu a, .menu-label { font-size: 1rem; padding: .7rem .75rem; }
+  .menu-label { width: 100%; justify-content: space-between; }
+  .menu-panel {
+    position: static;
+    box-shadow: none;
+    margin: 0 0 .25rem .75rem;
+    border: 0;
+    border-left: 2px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+  }
+}
 
 /* Add ?kiosk to any operator page URL to hide the menu on a shared screen. */
 html.kiosk .site-nav { display: none; }
@@ -161,6 +235,7 @@ input[type="submit"],
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
   transition: background .15s, transform .05s;
@@ -353,9 +428,6 @@ option { padding: .25rem .35rem; }
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1600px) {
-  .menu-label { display: none; }
-}
 @media (max-width: 1100px) {
   .score-layout { grid-template-columns: 1fr 1fr; }
   .score-layout .center-col { grid-column: 1 / -1; order: -1; }

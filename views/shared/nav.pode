@@ -1,57 +1,111 @@
 <nav class="site-nav" aria-label="Main menu">
     <a class="site-brand" href="/"><img src="/favicon-32x32.png" alt="" />WZ <span>Management</span></a>
+    <button type="button" class="menu-toggle" id="siteMenuToggle" aria-expanded="false" aria-controls="siteMenu">&#9776; Menu</button>
     <div class="site-menu" id="siteMenu">
+        <a class="menu-home" href="/">Home</a>
         <div class="menu-group">
-            <a href="/">Home</a>
+            <button type="button" class="menu-label" aria-expanded="false">Match</button>
+            <div class="menu-panel">
+                <a href="/arena/scorekeeper">Scorekeeper</a>
+                <a href="/arena/Announcer">Announcer</a>
+                <a href="/arena/Test">Test Arena</a>
+            </div>
         </div>
         <div class="menu-group">
-            <span class="menu-label">Match</span>
-            <a href="/arena/scorekeeper">Scorekeeper</a>
-            <a href="/arena/Announcer">Announcer</a>
-            <a href="/arena/Test">Test Arena</a>
+            <button type="button" class="menu-label" aria-expanded="false">Field</button>
+            <div class="menu-panel">
+                <a href="/arena/stack">Stack Lights</a>
+                <a href="/api/arena/Stack/config">Stack Setup</a>
+                <a href="/arena/rules">Rules</a>
+            </div>
         </div>
         <div class="menu-group">
-            <span class="menu-label">Field</span>
-            <a href="/arena/stack">Stack Lights</a>
-            <a href="/api/arena/Stack/config">Stack Setup</a>
-            <a href="/arena/rules">Rules</a>
+            <button type="button" class="menu-label" aria-expanded="false">Audio</button>
+            <div class="menu-panel">
+                <a href="/music">Music</a>
+                <a href="/arena/Audiance/AudioPlayback">Game Audio</a>
+            </div>
         </div>
         <div class="menu-group">
-            <span class="menu-label">Audio</span>
-            <a href="/music">Music</a>
-            <a href="/arena/Audiance/AudioPlayback">Game Audio</a>
+            <button type="button" class="menu-label" aria-expanded="false">Displays</button>
+            <div class="menu-panel">
+                <a href="/arena/Audiance/game" target="_blank">Overlay</a>
+                <a href="/arena/final" target="_blank">Fullscreen</a>
+                <a href="/#stations">Stations</a>
+                <a href="/kiosk">Kiosks</a>
+            </div>
         </div>
         <div class="menu-group">
-            <span class="menu-label">Displays</span>
-            <a href="/arena/Audiance/game" target="_blank">Overlay</a>
-            <a href="/arena/final" target="_blank">Fullscreen</a>
-            <a href="/#stations">Stations</a>
-            <a href="/kiosk">Kiosks</a>
-        </div>
-        <div class="menu-group">
-            <span class="menu-label">System</span>
-            <a href="/setup">Player Setup</a>
-            <a href="/nexus">Nexus</a>
-            <a href="/arena/wstest">WS Test</a>
-            <a href="/arena/log">Logs</a>
+            <button type="button" class="menu-label" aria-expanded="false">System</button>
+            <div class="menu-panel">
+                <a href="/setup">Player Setup</a>
+                <a href="/nexus">Nexus</a>
+                <a href="/arena/wstest">WS Test</a>
+                <a href="/arena/log">Logs</a>
+            </div>
         </div>
     </div>
 </nav>
 <script>
 (function () {
+    var nav = document.querySelector('.site-nav');
+    var menu = document.getElementById('siteMenu');
+    var toggle = document.getElementById('siteMenuToggle');
+    var groups = menu.querySelectorAll('.menu-group');
+
     function clean(path) {
         path = (path || '/').toLowerCase();
         while (path.length > 1 && path.charAt(path.length - 1) === '/') { path = path.slice(0, -1); }
         return path;
     }
+
+    // Highlight the current page, and its section button.
     var here = clean(window.location.pathname);
-    var links = document.querySelectorAll('#siteMenu a');
+    var links = menu.querySelectorAll('a');
     for (var i = 0; i < links.length; i++) {
         var target = clean(links[i].getAttribute('href'));
         if (target === here) {
             links[i].className += ' active';
             links[i].setAttribute('aria-current', 'page');
+            var group = links[i].closest('.menu-group');
+            if (group) { group.className += ' has-active'; }
         }
     }
+
+    function setOpen(group, open) {
+        if (open) { group.classList.add('open'); } else { group.classList.remove('open'); }
+        group.querySelector('.menu-label').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function closeAll(except) {
+        for (var g = 0; g < groups.length; g++) {
+            if (groups[g] !== except) { setOpen(groups[g], false); }
+        }
+    }
+    function setMenuOpen(open) {
+        if (open) { nav.classList.add('menu-open'); } else { nav.classList.remove('menu-open'); closeAll(null); }
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    // Tap/click a section to open it; tap again (or elsewhere) to close it.
+    for (var j = 0; j < groups.length; j++) {
+        (function (group) {
+            group.querySelector('.menu-label').addEventListener('click', function () {
+                var open = !group.classList.contains('open');
+                closeAll(group);
+                setOpen(group, open);
+            });
+        })(groups[j]);
+    }
+
+    toggle.addEventListener('click', function () {
+        setMenuOpen(!nav.classList.contains('menu-open'));
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!nav.contains(e.target)) { setMenuOpen(false); }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { setMenuOpen(false); }
+    });
 })();
 </script>
