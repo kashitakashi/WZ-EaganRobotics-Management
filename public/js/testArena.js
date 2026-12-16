@@ -171,12 +171,28 @@ function PlaySound (ELT){
     // Converting JSON data to string
 
         var data = JSON.stringify({ "value": ELT });
-        
 
-    
+    // show the new state as soon as the server answers
+    xhr.onload = function() { updateTestModeIndicator(); };
 
     // Sending data with the request
     xhr.send(data);
+}
+
+// Test mode indicator: on when test mode is switched on here, or when the FMS has a test match loaded
+async function updateTestModeIndicator() {
+  try {
+    const response = await fetch("/api/arena/test", { cache: "no-store" });
+    const state = await response.json();
+    const on = state.Active === true;
+    const status = document.getElementById('testModeStatus');
+    status.innerText = !on ? 'Off' : (state.FMSTestMatch ? 'On (FMS test match)' : 'On');
+    status.classList.toggle('on', on);
+    document.getElementById('Teston').classList.toggle('active', on);
+    document.getElementById('Testoff').classList.toggle('active', !on);
+  } catch (error) {
+    console.error('Test mode update failed:', error);
+  }
 }
 
 var getJSON = function(url, callback) {
@@ -199,3 +215,5 @@ var getJSON = function(url, callback) {
 // 4. Run immediately, then every 1000ms (1 seconds)
 updateTagFromJson(); 
 setInterval(updateTagFromJson, 1000);
+document.addEventListener('DOMContentLoaded', updateTestModeIndicator);
+setInterval(updateTestModeIndicator, 1000);

@@ -14,9 +14,12 @@ $(Use-PodePartialView -Path 'shared/nav')
   <div class="grid" style="grid-template-columns: minmax(240px, 1fr) minmax(420px, 3fr); align-items: start;">
     <div class="grid">
       <div class="card" id="testModecontainer">
-        <h3>Test Mode</h3>
+        <div class="toolbar" style="justify-content: space-between;">
+          <h3 style="margin: 0;">Test Mode</h3>
+          <span id="testModeStatus" class="test-pill">...</span>
+        </div>
         <div class="toolbar">
-          <button id="Teston" type="button" value="True" class="btn" style="background: var(--ok); flex: 1;" onclick="TestMode(this.value)">On</button>
+          <button id="Teston" type="button" value="True" class="btn-ghost" style="flex: 1;" onclick="TestMode(this.value)">On</button>
           <button id="Testoff" type="button" value="False" class="btn-ghost" style="flex: 1;" onclick="TestMode(this.value)">Off</button>
         </div>
       </div>
