@@ -5,6 +5,8 @@
     $podeServer = $serverSettings.server
     #address this server can call itself on (a wildcard bind address is not a valid host)
     if ([string]::IsNullOrWhiteSpace($podeServer) -or ($podeServer -in @("*","+","0.0.0.0"))) {$selfHost = "localhost"} else {$selfHost = $podeServer}
+    #music follows the music module (Modules page), not a server.json flag
+    $musicOn = @(Get-PodeState -Name 'WZLoadedModules') -contains 'music'
 
         if($WSJSONPacket.type -match "arenastatus"){
             Write-Debug "ArenaStatus Obtained"
@@ -391,7 +393,7 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "2") {
                         $newstate = "WarmupPeriod"
                     }elseif ($WSJSONPacket.data.MatchState -eq  "3") {
-                        if ($serverSettings.Music) {
+                        if ($musicOn) {
                             try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Gameon"} | Out-Null}
                             catch {Write-Host "Music change to Gameon failed: $($_.Exception.Message)"}
                         }
@@ -406,7 +408,7 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "5") {
                         $newstate = "TeleopPeriod"
                     }elseif ($WSJSONPacket.data.MatchState -eq  "6") {
-                        if ($serverSettings.Music) {
+                        if ($musicOn) {
                             try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Inbetween"} | Out-Null}
                             catch {Write-Host "Music change to Inbetween failed: $($_.Exception.Message)"}
                         }

@@ -2,34 +2,62 @@
 <html lang="en">
 <head>
 $(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Music Player Setup' })
+    <script src="/js/music-setup.js" defer></script>
 </head>
 <body>
 $(Use-PodePartialView -Path 'shared/nav')
 <main class="page" id="mainview">
     <div class="page-header">
         <h1>Music Player Setup</h1>
-        <p>Where the server finds foobar2000 (Beefweb) and VirtualDJ</p>
+        <p>Where the server finds foobar2000 (Beefweb), and which playlist plays when</p>
     </div>
     <div class="card">
         <form action="/setup" id="Playerconfig" method="post" class="form">
             <div class="form-row split">
                 <div>
                     <label for="MusicPlayerIP">Music Player IP</label>
-                    <input type="text" id="MusicPlayerIP" name="MusicPlayerIP" placeholder="localhost" />
+                    <input type="text" id="MusicPlayerIP" name="MusicPlayerIP" placeholder="localhost" value="$($data.MusicPlayerIP)" />
                 </div>
                 <div>
                     <label for="MusicPort">Music Port</label>
-                    <input type="text" id="MusicPort" name="MusicPort" placeholder="8880" />
+                    <input type="text" id="MusicPort" name="MusicPort" placeholder="8880" value="$($data.MusicPort)" />
                 </div>
             </div>
             <div class="form-row">
-                <label for="DJIP">VirtualDJ IP</label>
-                <input type="text" id="DJIP" name="DJIP" />
+                <label class="check-row"><input type="checkbox" id="BeefwebAuth" name="BeefwebAuth" value="on" $($data.AuthChecked) /> Beefweb requires authentication</label>
+                <p class="note">Turn this on when "Require authentication" is checked in foobar2000 under Preferences &gt; Tools &gt; Beefweb Remote Control, and use the same user name and password.</p>
+            </div>
+            <div class="form-row split">
+                <div>
+                    <label for="BeefwebUser">User name</label>
+                    <input type="text" id="BeefwebUser" name="BeefwebUser" autocomplete="off" value="$($data.BeefwebUser)" />
+                </div>
+                <div>
+                    <label for="BeefwebPassword">Password</label>
+                    <input type="password" id="BeefwebPassword" name="BeefwebPassword" autocomplete="new-password" placeholder="$($data.PasswordHint)" />
+                </div>
             </div>
             <div class="form-row">
                 <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
             </div>
         </form>
+    </div>
+
+    <div class="card">
+        <div class="toolbar sys-head">
+            <h3>Playlists</h3>
+            <button type="button" class="btn btn-ghost" id="plRefresh">Refresh</button>
+        </div>
+        <p class="note">Pick the Beefweb (foobar2000) playlist each part of the event plays. Playlists can have any name.</p>
+        <p class="sys-msg" id="plMsg" role="status"></p>
+        <table class="data-table music-map">
+            <thead><tr><th>Plays during</th><th>Beefweb playlist</th><th>Now playing from</th></tr></thead>
+            <tbody id="plList"><tr><td colspan="3" class="note">Loading...</td></tr></tbody>
+        </table>
+        <div class="form-row" style="margin-top: .9rem;">
+            <button type="button" class="btn-submit" id="plSave">Save playlists</button>
+        </div>
+        <p class="note">Saved on this server in data/musicplaylists.json. A part with no playlist picked uses a Beefweb playlist with the same name (WalkIn, Gamestartup, TeamIntro, GameOn, Inbetween, CrowdRally, Walkout), if there is one.</p>
     </div>
 </main>
 </body>

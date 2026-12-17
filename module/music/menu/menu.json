@@ -3,6 +3,6 @@
         { "section": "Audio",  "order": 10, "label": "Music", "homeLabel": "Music Control", "href": "/music",
           "description": "Switch playlists and pick crowd rally songs" },
         { "section": "System", "order": 10, "label": "Player Setup", "homeLabel": "Music Player Setup", "href": "/setup", "tile": "tool",
-          "description": "Beefweb and VirtualDJ addresses" }
+          "description": "Beefweb address and which playlist plays when" }
     ]
 }

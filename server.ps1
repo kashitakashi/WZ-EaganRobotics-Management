@@ -21,7 +21,7 @@ if(Test-Path -Path "./data/server.json"){
 }else {
     Write-Debug "Writing Server.JSON"
     Write-Host "server config file created update config to new settings"
-    '{"server":"localhost","FMS":"localhost","FMSConnect":true,"Music":false,"stacklight":false}'| Out-File -FilePath "./data/server.json" -Force
+    '{"server":"localhost","FMS":"localhost","FMSConnect":true,"stacklight":false}'| Out-File -FilePath "./data/server.json" -Force
     exit 99 
 }
     Write-Debug "Getting loading Server Config"

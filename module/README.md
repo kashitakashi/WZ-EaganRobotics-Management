@@ -109,7 +109,7 @@ Add-PodeRouteGroup -Path "/api/mymodule" -Routes {
 ```
 
 `routes.ps1` runs inside the server script block, so `$serverSettings`, `$podeServer` and
-`$FMSAddress` are available, e.g. `if ($serverSettings.Music) { ... }`.
+`$FMSAddress` are available, e.g. `if ($serverSettings.FMSConnect) { ... }`.
 Variables set in `routes.ps1` can be read in route files with `$using:VarName`.
 
 If a module's `init.ps1` or `routes.ps1` throws, the error is logged and the server keeps starting.

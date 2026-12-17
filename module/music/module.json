@@ -1,5 +1,5 @@
 {
     "enabled": true,
     "order": 40,
-    "description": "Music player control and automation (player routes need Music=true in data/server.json)"
+    "description": "Music player control and automation through Beefweb (foobar2000)"
 }

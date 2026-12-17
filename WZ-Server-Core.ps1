@@ -35,6 +35,9 @@
         Write-Host "Module '$($wzMod.Name)' disabled, skipping"
     }
     $wzModules = @($wzModules | Where-Object Enabled)
+    # Names of the modules that loaded, so other modules can check, e.g. the FMS client
+    # only switches music when the music module is on.
+    Set-PodeState -Name 'WZLoadedModules' -Value @($wzModules.Name) | Out-Null
 
     # Each loaded module's menu/ folder holds its pages (Pode view folder named after the
     # module) and menu.json, its links in the top menu and on the home page. The menu is
