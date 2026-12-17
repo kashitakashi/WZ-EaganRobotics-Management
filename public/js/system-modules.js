@@ -112,20 +112,18 @@
         });
     }
 
-    // Back up once the module list answers and every module matches its switch. A reload in
-    // place keeps the same process id, so the list is the reliable sign for both restart modes.
-    function waitForServer() {
+    // Back up once /api/system/info answers with a new boot id (a full restart and a reload in
+    // place both make one). Then reload the page so the menu and page come from the new server.
+    function waitForServer(oldBoot) {
         var started = Date.now();
         function poll() {
-            api('GET', '/api/system/modules').then(function (r) {
-                if (r.success && !r.restartNeeded) {
-                    say('Server is back up with the new module settings', false);
-                    setBusy(false);
-                    render(r);
+            api('GET', '/api/system/info').then(function (i) {
+                if (i.success && i.bootId !== oldBoot) {
+                    say('Server is back up, reloading the page...', false);
+                    window.location.reload();
                 } else if (Date.now() - started > 90000) {
                     say('The server has not come back after 90 s. Check the server console.', true);
                     setBusy(false);
-                    if (r.success) { render(r); }
                 } else {
                     setTimeout(poll, 1500);
                 }
@@ -142,14 +140,16 @@
             dlg.removeEventListener('close', onClose);
             if (dlg.returnValue !== 'ok') { return; }
             setBusy(true);
-            api('POST', '/api/system/restart', { confirm: 'restart' }).then(function (r) {
-                if (!r.success && !r.offline) {
-                    say(r.error || 'Restart failed', true);
-                    setBusy(false);
-                    return;
-                }
-                say((r.message || 'Restarting') + '...', false);
-                waitForServer();
+            api('GET', '/api/system/info').then(function (before) {
+                api('POST', '/api/system/restart', { confirm: 'restart' }).then(function (r) {
+                    if (!r.success && !r.offline) {
+                        say(r.error || 'Restart failed', true);
+                        setBusy(false);
+                        return;
+                    }
+                    say((r.message || 'Restarting') + '...', false);
+                    waitForServer(before.bootId);
+                });
             });
         });
         dlg.returnValue = 'cancel';

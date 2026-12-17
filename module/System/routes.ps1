@@ -34,6 +34,8 @@ $SysServiceTemplate = if (Test-Path './deploy/systemd/wz-server.service') { Get-
 # Module list rules (shared with the loader) and the modules that loaded at this start.
 $SysModulesCode = Get-Content -Path './WZ-Modules.ps1' -Raw
 $SysLoadedModules = @($wzModules | ForEach-Object { $_.Name })
+# New on every start, including a reload in place (same PID), so pages can tell the restart finished.
+$SysBootId = [guid]::NewGuid().ToString()
 
 Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'index' -Folder 'System' }
 Add-PodeRoute -Method Get -Path '/system/modules' -ScriptBlock { Write-PodeViewResponse -Path 'modules' -Folder 'System' }
