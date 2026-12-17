@@ -13,6 +13,29 @@ Server admin page at `/system` (menu: System > Server Admin).
 Pull, switch, restart and shut down ask for confirmation on the page, and the API refuses them
 unless the request is JSON with `{ "confirm": "<action>" }`.
 
+## Server Logs (/system/logs)
+
+Menu: System > Server Logs. Shows what the server has logged, newest first, with filters for
+log, level, period and text. **Download** saves the filtered view as a text file to attach to
+a bug report or send to someone.
+
+- **Server messages**: module messages written with `Write-WZLog` (FMS, music, scoring, module
+  loading), plus every web request that failed (status 400 or more).
+- **Pode errors**: Pode's error log (route exceptions with stack traces, warnings).
+- **Web requests**: every request, only while turned on from the page; it turns itself off
+  after the time picked (15 minutes to 4 hours).
+- **Service journal**: when the server runs as the `wz-server` systemd service, the last lines
+  of `journalctl -u wz-server` (everything the server printed, across restarts), with download.
+
+Logs are JSON lines in `./log/<log>_<date>.log` (gitignored), kept 14 days. The page and the
+downloads mask the Beefweb password, FreeKiosk API keys, and anything written as
+`password=`, `apiKey:`, `token=` or an HTTP Basic/Bearer credential. The files on disk are not
+masked. The rules are in `WZ-Logging.ps1` at the repo root.
+
+To log from module code: `Write-WZLog "message" -Level Warning -Source mymodule`. It prints to
+the terminal as before and adds the line to the server log. It is defined in
+`WZ-Server-Core.ps1`, so it works in every route, timer and websocket script.
+
 ## Only fixed git commands
 
 The page cannot run arbitrary commands. Each route runs one fixed `git` command with no shell.

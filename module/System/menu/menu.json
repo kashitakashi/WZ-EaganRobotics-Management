@@ -3,6 +3,8 @@
         { "section": "System", "order": 80, "label": "Server Admin", "href": "/system", "tile": "tool",
           "description": "Pull new code, switch branch, restart or shut down" },
         { "section": "System", "order": 90, "label": "Modules", "href": "/system/modules", "tile": "tool",
-          "description": "Turn server modules on or off" }
+          "description": "Turn server modules on or off" },
+        { "section": "System", "order": 85, "label": "Server Logs", "href": "/system/logs", "tile": "tool",
+          "description": "View, search and download the server's logs" }
     ]
 }

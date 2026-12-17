@@ -16,7 +16,7 @@ function Get-FKKiosks {
         return @($parsed.kiosks | Where-Object { $_ })
     }
     catch {
-        Write-Host "FreeKiosk: could not read ./data/freekiosk.json: $_"
+        Write-WZLog "could not read ./data/freekiosk.json: $_" -Level Warning -Source 'FreeKiosk'
         return @()
     }
 }

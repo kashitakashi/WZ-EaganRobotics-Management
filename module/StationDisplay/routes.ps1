@@ -9,7 +9,7 @@
 # $serverSettings is available here because routes.ps1 runs inside the server scriptblock.
 
 if (@($serverSettings.disabledModules) -contains 'arena') {
-    Write-Host "StationDisplay: the arena module is disabled on this machine, so station displays will show no team data"
+    Write-WZLog "the arena module is disabled on this machine, so station displays will show no team data" -Level Warning -Source 'StationDisplay'
 }
 
 Add-PodeRoute -Method Get -Path '/arena/station/:pos' -ScriptBlock {
