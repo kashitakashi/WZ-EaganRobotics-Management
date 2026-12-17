@@ -1,0 +1,39 @@
+# systemd unit for the WZ management server, for the LXC container.
+# Install steps: deploy/systemd/README.md
+#
+# systemd takes the place of start-server.ps1 here: it runs server.ps1 itself and reads
+# its exit code (see server.ps1 and module/System/readme.md).
+#   0   Shut down on /system (or systemctl stop)   stays stopped
+#   3   Restart on /system                          started again
+#   99  first run, data/server.json was created     stays stopped, edit it and start again
+#   other / crash                                   started again, up to 5 times in 2 minutes
+
+[Unit]
+Description=WZ Eagan Robotics management server (Pode)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/WZ-EaganRobotics-Management
+Environment=HOME=/root
+# Tells the System module a supervisor will start the server again after exit code 3,
+# so Restart on /system does a full process restart instead of an in-place Pode reload.
+Environment=WZ_SUPERVISOR=1
+ExecStart=/usr/bin/pwsh -NoProfile -NonInteractive -File /root/WZ-EaganRobotics-Management/server.ps1
+
+Restart=on-failure
+RestartSec=2
+# 3 is a requested restart, not a failure: log it as a clean exit but always start again.
+SuccessExitStatus=3
+RestartForceExitStatus=3
+# 99 means data/server.json was just written; starting again would only loop.
+RestartPreventExitStatus=99
+
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
