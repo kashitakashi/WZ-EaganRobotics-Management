@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Server Config' })
+    <script src="/js/system-config.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Server Config</h1>
+        <p>The server settings in data/server.json. Most of them take effect when the server restarts.</p>
+    </div>
+    <p class="sys-msg" id="cfgMsg" role="status"></p>
+
+    <div class="card sys-section mod-restart" id="cfgRestartCard" hidden>
+        <div class="toolbar sys-head">
+            <p class="sys-warn" id="cfgRestartText">Restart the server to apply your changes.</p>
+            <button type="button" class="btn" id="cfgRestart">Restart server</button>
+        </div>
+    </div>
+
+    <div class="card sys-section cfg-broken" id="cfgBroken" hidden>
+        <p class="sys-warn" id="cfgBrokenText"></p>
+        <p class="note">Fix it in the JSON view and save, or load a backup below.</p>
+    </div>
+
+    <div class="card sys-section">
+        <div class="toolbar sys-head">
+            <div class="cfg-tabs" role="tablist" aria-label="Editor">
+                <button type="button" class="btn btn-ghost active" role="tab" id="cfgTabForm" aria-selected="true" aria-controls="cfgForm">Settings</button>
+                <button type="button" class="btn btn-ghost" role="tab" id="cfgTabJson" aria-selected="false" aria-controls="cfgJsonPane">JSON</button>
+            </div>
+            <span class="cfg-dirty sys-warn" id="cfgDirty" hidden>Unsaved changes</span>
+        </div>
+
+        <div id="cfgForm" role="tabpanel" aria-labelledby="cfgTabForm">
+            <div class="cfg-fields" id="cfgFields"><p class="note">Loading...</p></div>
+            <div class="cfg-other" id="cfgOther" hidden>
+                <h3>Other settings</h3>
+                <p class="note">These are in the file but this page has no form for them. Edit them in the JSON view.</p>
+                <dl class="sys-kv" id="cfgOtherList"></dl>
+            </div>
+        </div>
+
+        <div id="cfgJsonPane" role="tabpanel" aria-labelledby="cfgTabJson" hidden>
+            <label for="cfgJson">data/server.json</label>
+            <textarea id="cfgJson" class="cfg-json" spellcheck="false" autocomplete="off" autocapitalize="off" rows="16"></textarea>
+            <p class="cfg-error" id="cfgJsonError" role="alert"></p>
+        </div>
+
+        <p class="note" id="cfgSecretNote" hidden>Values shown as ******** are secrets and are never sent to this page. Leave them as they are to keep them, or type a new value.</p>
+        <ul class="cfg-warnings" id="cfgWarnings" hidden></ul>
+
+        <div class="toolbar cfg-actions">
+            <button type="button" class="btn" id="cfgSave">Save</button>
+            <button type="button" class="btn btn-ghost" id="cfgUndo">Undo changes</button>
+        </div>
+        <p class="note">Every save first copies the current file to data/config-backups (the newest 20 are kept).</p>
+    </div>
+
+    <div class="card sys-section">
+        <div class="toolbar sys-head">
+            <h3>Backups</h3>
+            <button type="button" class="btn btn-ghost" id="cfgRefresh">Refresh</button>
+        </div>
+        <table class="data-table cfg-backups">
+            <thead><tr><th>Backed up</th><th>File</th><th></th></tr></thead>
+            <tbody id="cfgBackupList"><tr><td colspan="3" class="note">Loading...</td></tr></tbody>
+        </table>
+        <p class="note">Load puts a backup in the editor. Nothing changes until you press Save. A secret in a backup keeps its current value.</p>
+    </div>
+
+    <dialog class="sys-dialog" id="cfgSaveConfirm">
+        <form method="dialog">
+            <h3>Save data/server.json?</h3>
+            <p id="cfgSaveSummary"></p>
+            <ul class="cfg-warnings" id="cfgSaveWarnings" hidden></ul>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="submit" class="btn btn-ghost" value="cancel">Cancel</button>
+                <button type="submit" class="btn" value="ok" id="cfgSaveOk">Save</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="sys-dialog" id="cfgConfirm">
+        <form method="dialog">
+            <h3>Restart the server?</h3>
+            <p>Every page loses its connection for a few seconds, and the FMS link reconnects. Do not do this during a match.</p>
+            <p class="sys-warn" id="cfgAddrWarn" hidden></p>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="submit" class="btn btn-ghost" value="cancel">Cancel</button>
+                <button type="submit" class="btn btn-danger" value="ok" id="cfgConfirmOk">Restart</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

@@ -2,6 +2,8 @@
     "items": [
         { "section": "System", "order": 80, "label": "Server Admin", "href": "/system", "tile": "tool",
           "description": "Pull new code, switch branch, restart or shut down" },
+        { "section": "System", "order": 95, "label": "Server Config", "href": "/system/config", "tile": "tool",
+          "description": "View and edit the server settings in data/server.json" },
         { "section": "System", "order": 90, "label": "Modules", "href": "/system/modules", "tile": "tool",
           "description": "Turn server modules on or off" }
     ]

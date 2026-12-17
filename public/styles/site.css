@@ -557,6 +557,43 @@ input[type="range"] { width: 100%; }
   .mod-table td.mod-desc { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
 }
 
+/* ---------- Server Config page (/system/config) ---------- */
+.cfg-tabs { display: flex; gap: .25rem; }
+.cfg-tabs .btn.active { background: var(--primary); color: #fff; }
+.cfg-fields { display: grid; gap: 1rem; max-width: 720px; }
+.cfg-field { display: grid; gap: .35rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.cfg-field:last-child { border-bottom: 0; }
+.cfg-field-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.cfg-label { font-weight: 600; font-size: 1rem; color: var(--text); }
+.cfg-field .note { margin: 0; }
+.cfg-field.has-error input[type="text"] { border-color: #f87171; }
+.cfg-error { margin: 0; color: #f87171; font-weight: 600; }
+.cfg-error:empty { display: none; }
+.cfg-applies { padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.cfg-applies.restart { background: rgba(251, 191, 36, .15); color: #fbbf24; }
+.cfg-applies.live { background: rgba(22, 163, 74, .2); color: #4ade80; }
+.cfg-modules { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; }
+.cfg-modules .check-row span { color: var(--text); font-weight: 500; }
+.cfg-unknown { flex-basis: 100%; font-size: .9rem; }
+.cfg-other { margin-top: 1rem; }
+.cfg-other h3 { margin: 0 0 .25rem; }
+.cfg-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88rem; overflow-wrap: anywhere; }
+.cfg-json { display: block; width: 100%; min-height: 18rem; margin-top: .35rem; padding: .75rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; font: .9rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; tab-size: 4; }
+.cfg-json:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#cfgJsonPane .cfg-error { margin-top: .5rem; }
+.cfg-warnings { margin: .75rem 0 0; padding-left: 1.25rem; }
+.cfg-actions { margin-top: 1rem; gap: .5rem; }
+.cfg-dirty { font-weight: 600; }
+.cfg-broken { border-left: 4px solid #f87171; }
+.cfg-broken p { margin: 0 0 .25rem; }
+.cfg-backup-act { text-align: right; }
+@media (max-width: 700px) {
+  .cfg-backups thead { display: none; }
+  .cfg-backups tr { display: grid; grid-template-columns: 1fr auto; gap: .15rem .75rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+  .cfg-backups td { display: block; border: 0; padding: 0; }
+  .cfg-backups td.cfg-backup-act { grid-row: 1 / 3; grid-column: 2; align-self: center; }
+}
+
 /* Music Player Setup: playlist links (module/music/menu/setup.pode) */
 .music-map select { width: 100%; }
 @media (max-width: 900px) {

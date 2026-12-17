@@ -1,5 +1,12 @@
 {
     # attach to port 80 for http
+    # data/server.json is read again here, not only in server.ps1, so a reload in place
+    # (Restart on /system without start-server.ps1) uses what the Server Config page saved.
+    try {
+        $serverSettings = Get-Content -Path "./data/server.json" -Raw | ConvertFrom-Json -ErrorAction Stop
+        $podeServer = $serverSettings.server
+        $FMSAddress = $serverSettings.FMS
+    } catch { Write-Host "data/server.json could not be read again, keeping the settings from startup: $_" }
     Add-PodeEndpoint -Address $podeServer -Port 80 -Protocol Http
     Add-PodeEndpoint -Address $podeServer -Port 80 -Protocol Ws
 
