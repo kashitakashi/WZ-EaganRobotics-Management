@@ -34,10 +34,21 @@
     foreach ($wzMod in $wzModules | Where-Object { -not $_.Enabled }) {
         Write-Host "Module '$($wzMod.Name)' disabled, skipping"
     }
-    # Pages hide menu links and home tiles marked data-module="<name>" for these modules
-    # (see views/shared/head.pode).
-    Set-PodeState -Name 'WZModulesOff' -Value @($wzModules | Where-Object { -not $_.Enabled } | ForEach-Object { $_.Name }) | Out-Null
     $wzModules = @($wzModules | Where-Object Enabled)
+
+    # Each loaded module's menu/ folder holds its pages (Pode view folder named after the
+    # module) and menu.json, its links in the top menu and on the home page. The menu is
+    # built once here, so a module that is off has no pages and no links.
+    foreach ($wzMod in $wzModules) {
+        $wzMenuDir = Join-Path $wzMod.Path 'menu'
+        if (Test-Path $wzMenuDir -PathType Container) {
+            try { Add-PodeViewFolder -Name $wzMod.Name -Source $wzMenuDir }
+            catch { Write-Host "Module '$($wzMod.Name)': menu folder not added: $_" }
+        }
+    }
+    $wzMenuItems = @(Get-WZMenuItems $wzModules)
+    Set-PodeState -Name 'WZNavHtml' -Value (ConvertTo-WZNavHtml $wzMenuItems) | Out-Null
+    Set-PodeState -Name 'WZHomeHtml' -Value (ConvertTo-WZHomeHtml $wzMenuItems) | Out-Null
 
     # Pass 1: state and lock tables
     foreach ($wzMod in $wzModules) {

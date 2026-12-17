@@ -22,7 +22,8 @@ module/StationDisplay/module.json            load order and enable switch
 module/StationDisplay/routes.ps1             registers both routes
 module/StationDisplay/api/StationDisplay.ps1 JSON handler (reads Pode state)
 module/StationDisplay/docs/                  animation preview (GIF)
-views/arena/StationDisplay.pode              the page
+menu/StationDisplay.pode                     the page
+menu/menu.json                               menu link and home page station tiles
 public/js/StationDisplay.js                  polling and rendering
 public/styles/StationDisplay.css             layout and small mode
 ```

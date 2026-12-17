@@ -1,4 +1,4 @@
-// TEMPLATE scorekeeper page for module/GameTemplate (see views/gametemplate/scorekeeper.pode).
+// TEMPLATE scorekeeper page for module/GameTemplate (see module/GameTemplate/menu/scorekeeper.pode).
 // Builds its buttons and score table from /api/game/config, so a new season only
 // edits config/scoring.json. Game2026's hand built page is public/js/scorekeeper.js.
 (function () {

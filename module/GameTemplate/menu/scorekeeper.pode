@@ -15,7 +15,7 @@ $(Use-PodePartialView -Path 'shared/nav')
   TEMPLATE scorekeeper page (module/GameTemplate). Everything on it is built by
   public/js/gametemplate-scorekeeper.js from /api/game/config, so changing
   module/<Game>/config/scoring.json changes the buttons and the score table.
-  Game2026's hand built version is views/arena/Scorekeeper.pode.
+  Game2026's hand built version is module/arena/menu/Scorekeeper.pode.
 -->
 <main class="page">
   <div class="page-header">

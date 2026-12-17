@@ -12,7 +12,7 @@
 #
 # FreeKiosk REST API: https://github.com/RushB-fr/freekiosk/blob/main/docs/rest-api.md
 
-Add-PodeRoute -Method Get -Path '/kiosk' -ScriptBlock { Write-PodeViewResponse -Path 'kiosk/index' }
+Add-PodeRoute -Method Get -Path '/kiosk' -ScriptBlock { Write-PodeViewResponse -Path 'index' -Folder 'FreeKiosk' }
 
 Add-PodeRoute -Method Get -Path '/kiosk/:id' -ScriptBlock {
     $id = [string]$WebEvent.Parameters['id']
@@ -22,7 +22,7 @@ Add-PodeRoute -Method Get -Path '/kiosk/:id' -ScriptBlock {
         Set-PodeResponseStatus -Code 404 -Description 'Unknown kiosk'
         return
     }
-    Write-PodeViewResponse -Path 'kiosk/device' -Data @{ id = $id }
+    Write-PodeViewResponse -Path 'device' -Folder 'FreeKiosk' -Data @{ id = $id }
 }
 
 Add-PodeRouteGroup -Path '/api/kiosk' -Routes {

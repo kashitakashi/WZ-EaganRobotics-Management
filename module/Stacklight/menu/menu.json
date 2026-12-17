@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Field", "order": 20, "label": "Stack Setup", "homeLabel": "Stack Light Setup", "href": "/api/arena/Stack/config",
+          "description": "SCC addresses, ports and phoned-home devices" }
+    ]
+}

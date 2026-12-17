@@ -35,8 +35,8 @@ $SysServiceTemplate = if (Test-Path './deploy/systemd/wz-server.service') { Get-
 $SysModulesCode = Get-Content -Path './WZ-Modules.ps1' -Raw
 $SysLoadedModules = @($wzModules | ForEach-Object { $_.Name })
 
-Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'system/index' }
-Add-PodeRoute -Method Get -Path '/system/modules' -ScriptBlock { Write-PodeViewResponse -Path 'system/modules' }
+Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'index' -Folder 'System' }
+Add-PodeRoute -Method Get -Path '/system/modules' -ScriptBlock { Write-PodeViewResponse -Path 'modules' -Folder 'System' }
 
 Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Get  -Path '/info'       -FilePath './module/System/api/info.ps1'

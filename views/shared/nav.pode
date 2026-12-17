@@ -3,49 +3,10 @@
     <button type="button" class="menu-toggle" id="siteMenuToggle" aria-expanded="false" aria-controls="siteMenu">&#9776; Menu</button>
     <div class="site-menu" id="siteMenu">
         <a class="menu-home" href="/">Home</a>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Match</button>
-            <div class="menu-panel">
-                <a href="/arena/scorekeeper" data-module="arena Game2026">Scorekeeper</a>
-                <a href="/arena/Announcer" data-module="arena Game2026">Announcer</a>
-                <a href="/arena/Test" data-module="arena Game2026">Test Arena</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Field</button>
-            <div class="menu-panel">
-                <a href="/arena/stack" data-module="arena Game2026">Stack Lights</a>
-                <a href="/api/arena/Stack/config" data-module="Stacklight">Stack Setup</a>
-                <a href="/arena/rules" data-module="arena">Rules</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Audio</button>
-            <div class="menu-panel">
-                <a href="/music" data-module="music">Music</a>
-                <a href="/arena/Audiance/AudioPlayback" data-module="arena">Game Audio</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Displays</button>
-            <div class="menu-panel">
-                <a href="/arena/Audiance/game" data-module="arena" target="_blank">Overlay</a>
-                <a href="/arena/final" data-module="arena Game2026" target="_blank">Fullscreen</a>
-                <a href="/#stations" data-module="StationDisplay">Stations</a>
-                <a href="/kiosk" data-module="FreeKiosk">Kiosks</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">System</button>
-            <div class="menu-panel">
-                <a href="/setup" data-module="music">Player Setup</a>
-                <a href="/nexus">Nexus</a>
-                <a href="/arena/wstest" data-module="arena">WS Test</a>
-                <a href="/arena/log" data-module="arena">Logs</a>
-                <a href="/system" data-module="System">Server Admin</a>
-                <a href="/system/modules" data-module="System">Modules</a>
-            </div>
-        </div>
+$(
+    # Built at startup from module/<name>/menu/menu.json of each loaded module (WZ-Modules.ps1).
+    Get-PodeState -Name 'WZNavHtml'
+)
     </div>
 </nav>
 <script>
@@ -54,22 +15,6 @@
     var menu = document.getElementById('siteMenu');
     var toggle = document.getElementById('siteMenuToggle');
     var groups = menu.querySelectorAll('.menu-group');
-
-    // Links of modules that are off are hidden by a style in shared/head.pode. Hide a menu
-    // section, or a home page section, when every link in it is hidden.
-    function shown(node) { return window.getComputedStyle(node).display !== 'none'; }
-    function hideEmpty(boxes, itemSelector) {
-        for (var b = 0; b < boxes.length; b++) {
-            var items = boxes[b].querySelectorAll(itemSelector);
-            var any = false;
-            for (var k = 0; k < items.length; k++) { if (shown(items[k])) { any = true; break; } }
-            if (items.length && !any) { boxes[b].style.display = 'none'; }
-        }
-    }
-    hideEmpty(groups, '.menu-panel a');
-    document.addEventListener('DOMContentLoaded', function () {
-        hideEmpty(document.querySelectorAll('.tile-section'), '.tile');
-    });
 
     function clean(path) {
         path = (path || '/').toLowerCase();

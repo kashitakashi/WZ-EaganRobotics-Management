@@ -24,7 +24,8 @@ folder name (`GameTemplatePoints`, `GameTemplateLock`).
 | `api/points.ps1` | `POST /api/game/points/:alliance/:score` (field sensors) | `routes/API/ArenaScoring.ps1` |
 | `api/period.ps1` | `GET /api/game/period` | `/api/arena/Shifttiming` |
 | `api/reset.ps1` | `GET/POST /api/game/reset` | `/api/arena/reset` |
-| `views/gametemplate/scorekeeper.pode` + `public/js/gametemplate-scorekeeper.js` | Scorekeeper page built from `scoring.json` | `views/arena/Scorekeeper.pode` + `public/js/scorekeeper.js` |
+| `menu/scorekeeper.pode` + `public/js/gametemplate-scorekeeper.js` | Scorekeeper page built from `scoring.json` | `module/arena/menu/Scorekeeper.pode` + `public/js/scorekeeper.js` |
+| `menu/menu.json` | Game Scorekeeper link in the Match menu and on the home page | Scorekeeper links in `module/arena/menu/menu.json` |
 
 Look for `CHANGE ME` comments for the spots that need game specific code.
 
@@ -65,13 +66,13 @@ To make the new module the live one:
    - `module/arena/api/Test-Arena.ps1` reads Game2026's `gametiming.json` and the `points` state.
    - Pages that call Game2026's API: `views/shared/scorematrix.pode` (used by
      AnnouncerDisplay, testArena, stacklightTest), `public/js/scorekeeper.js`,
-     `public/js/testArena.js`, `public/js/stacklightTest.js`, `views/index.pode`
-     and the Scorekeeper link in `views/shared/nav.pode`. Point them at
+     `public/js/testArena.js`, `public/js/stacklightTest.js`, and the links in
+     `module/arena/menu/menu.json` that require Game2026. Point them at
      `/api/game/score` and `/game/scorekeeper`, or build new displays from `/api/game/score`.
    - Game2026's stack light routes (`/api/arena/Stack/*`, `Arena_stackForceUpdate.ps1`)
      are game specific; add the new game's equivalent in the new module's `routes.ps1`.
 3. If you want to keep the template's page under a new name, copy
-   `views/gametemplate` and `public/js/gametemplate-scorekeeper.js` and update the
+   `menu/scorekeeper.pode`, `menu/menu.json` and `public/js/gametemplate-scorekeeper.js` and update the
    path in `routes.ps1` and the `<script>` tag.
 
 ## API quick reference

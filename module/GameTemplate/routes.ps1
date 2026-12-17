@@ -22,7 +22,7 @@ $GameModuleDir = "./module/$GameModule"
 
 Add-PodeRoute -Method Get -Path '/game/scorekeeper' -ScriptBlock {
     $gameModule = $using:GameModule
-    Write-PodeViewResponse -Path 'gametemplate/scorekeeper' -Data @{ Title = "$gameModule scorekeeper" }
+    Write-PodeViewResponse -Path 'scorekeeper' -Folder $gameModule -Data @{ Title = "$gameModule scorekeeper" }
 }
 
 Add-PodeRouteGroup -Path '/api/game' -Routes {

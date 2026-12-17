@@ -26,7 +26,7 @@ Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
         }
         Save-PodeState -Path './data/state.json'
     }
-    Write-PodeViewResponse -Path "setup"
+    Write-PodeViewResponse -Path "setup" -Folder "music"
 }
 
 if($serverSettings.Music){

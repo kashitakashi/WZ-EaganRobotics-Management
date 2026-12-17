@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Match", "order": 15, "label": "Game Scorekeeper", "href": "/game/scorekeeper",
+          "description": "Scorekeeper for the game template module" }
+    ]
+}
