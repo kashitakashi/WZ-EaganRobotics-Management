@@ -22,6 +22,9 @@ module/
 
 Current modules: arena (10), Game2026 (20), Stacklight (30), music (40), StationDisplay (50), FreeKiosk (60), System (90).
 
+`GameTemplate` is disabled on purpose: it is the starting point for next season's game module.
+See `module/GameTemplate/README.md`.
+
 ## module.json
 
 ```json

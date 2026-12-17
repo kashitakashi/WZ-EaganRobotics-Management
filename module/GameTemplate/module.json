@@ -1,0 +1,5 @@
+{
+    "enabled": false,
+    "order": 20,
+    "description": "TEMPLATE for a new season's game module (copy to module/Game<year>, see README.md). Disabled so it never loads beside Game2026."
+}

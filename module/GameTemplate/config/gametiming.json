@@ -1,0 +1,8 @@
+{
+    "_comment": "GAME time in seconds (the FMS clock keeps running through the auto->teleop pause; GameTemplate-Common.ps1 takes the pause off). Replace with the new game manual's timings. Add any extra marks you need, such as shift ends or warning times.",
+    "autoend": 15,
+    "pause": 3,
+    "endgamestart": 120,
+    "totaltime": 150,
+    "warnings": [117]
+}
