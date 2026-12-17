@@ -34,6 +34,9 @@
     foreach ($wzMod in $wzModules | Where-Object { -not $_.Enabled }) {
         Write-Host "Module '$($wzMod.Name)' disabled, skipping"
     }
+    # Pages hide menu links and home tiles marked data-module="<name>" for these modules
+    # (see views/shared/head.pode).
+    Set-PodeState -Name 'WZModulesOff' -Value @($wzModules | Where-Object { -not $_.Enabled } | ForEach-Object { $_.Name }) | Out-Null
     $wzModules = @($wzModules | Where-Object Enabled)
 
     # Pass 1: state and lock tables

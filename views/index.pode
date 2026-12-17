@@ -14,39 +14,39 @@ $(Use-PodePartialView -Path 'shared/nav')
     <section class="tile-section">
         <h3>Match</h3>
         <div class="tiles">
-            <a class="tile" href="/arena/scorekeeper"><strong>Scorekeeper</strong><small>Tower levels, fouls and live score matrix</small></a>
-            <a class="tile" href="/arena/Announcer"><strong>Announcer</strong><small>Read-only live score breakdown</small></a>
-            <a class="tile" href="/arena/Test"><strong>Test Arena</strong><small>Test mode, manual points and match sounds</small></a>
+            <a class="tile" href="/arena/scorekeeper" data-module="arena Game2026"><strong>Scorekeeper</strong><small>Tower levels, fouls and live score matrix</small></a>
+            <a class="tile" href="/arena/Announcer" data-module="arena Game2026"><strong>Announcer</strong><small>Read-only live score breakdown</small></a>
+            <a class="tile" href="/arena/Test" data-module="arena Game2026"><strong>Test Arena</strong><small>Test mode, manual points and match sounds</small></a>
         </div>
     </section>
 
     <section class="tile-section">
         <h3>Field</h3>
         <div class="tiles">
-            <a class="tile" href="/arena/stack"><strong>Stack Lights</strong><small>Drive each stack light on, blink or off</small></a>
-            <a class="tile" href="/api/arena/Stack/config"><strong>Stack Light Setup</strong><small>SCC addresses, ports and phoned-home devices</small></a>
-            <a class="tile" href="/arena/rules"><strong>Rule Maker</strong><small>Add a rule to the foul list</small></a>
+            <a class="tile" href="/arena/stack" data-module="arena Game2026"><strong>Stack Lights</strong><small>Drive each stack light on, blink or off</small></a>
+            <a class="tile" href="/api/arena/Stack/config" data-module="Stacklight"><strong>Stack Light Setup</strong><small>SCC addresses, ports and phoned-home devices</small></a>
+            <a class="tile" href="/arena/rules" data-module="arena"><strong>Rule Maker</strong><small>Add a rule to the foul list</small></a>
         </div>
     </section>
 
     <section class="tile-section">
         <h3>Audio</h3>
         <div class="tiles">
-            <a class="tile" href="/music"><strong>Music Control</strong><small>Switch playlists and pick crowd rally songs</small></a>
-            <a class="tile" href="/arena/Audiance/AudioPlayback"><strong>Game Audio Playback</strong><small>Open on the sound machine to play match sounds</small></a>
+            <a class="tile" href="/music" data-module="music"><strong>Music Control</strong><small>Switch playlists and pick crowd rally songs</small></a>
+            <a class="tile" href="/arena/Audiance/AudioPlayback" data-module="arena"><strong>Game Audio Playback</strong><small>Open on the sound machine to play match sounds</small></a>
         </div>
     </section>
 
     <section class="tile-section">
         <h3>Displays (open full screen)</h3>
         <div class="tiles">
-            <a class="tile display" href="/arena/Audiance/game" target="_blank"><strong>Audience Overlay</strong><small>Green-screen score bug for the stream</small></a>
-            <a class="tile display" href="/arena/final" target="_blank"><strong>Fullscreen Display</strong><small>Audience score screen with hub shift arrows</small></a>
-            <a class="tile tool" href="/kiosk"><strong>Kiosks</strong><small>FreeKiosk tablets: change URL, reload, screen and volume</small></a>
+            <a class="tile display" href="/arena/Audiance/game" data-module="arena" target="_blank"><strong>Audience Overlay</strong><small>Green-screen score bug for the stream</small></a>
+            <a class="tile display" href="/arena/final" data-module="arena Game2026" target="_blank"><strong>Fullscreen Display</strong><small>Audience score screen with hub shift arrows</small></a>
+            <a class="tile tool" href="/kiosk" data-module="FreeKiosk"><strong>Kiosks</strong><small>FreeKiosk tablets: change URL, reload, screen and volume</small></a>
         </div>
     </section>
 
-    <section class="tile-section" id="stations">
+    <section class="tile-section" id="stations" data-module="StationDisplay">
         <h3>Station signs (one screen per driver station, add ?small=1 for number only)</h3>
         <div class="tiles">
             <a class="tile display" href="/arena/station/R1" target="_blank"><strong>Red 1</strong><small>Team number sign for station R1</small></a>
@@ -61,10 +61,10 @@ $(Use-PodePartialView -Path 'shared/nav')
     <section class="tile-section">
         <h3>System</h3>
         <div class="tiles">
-            <a class="tile tool" href="/setup"><strong>Music Player Setup</strong><small>Beefweb and VirtualDJ addresses</small></a>
+            <a class="tile tool" href="/setup" data-module="music"><strong>Music Player Setup</strong><small>Beefweb and VirtualDJ addresses</small></a>
             <a class="tile tool" href="/nexus"><strong>Nexus</strong><small>Nexus API key and event key</small></a>
-            <a class="tile tool" href="/arena/wstest"><strong>WebSocket Test</strong><small>Broadcast a test message to connected clients</small></a>
-            <a class="tile tool" href="/arena/log"><strong>Logs</strong><small>Browse server log files</small></a>
+            <a class="tile tool" href="/arena/wstest" data-module="arena"><strong>WebSocket Test</strong><small>Broadcast a test message to connected clients</small></a>
+            <a class="tile tool" href="/arena/log" data-module="arena"><strong>Logs</strong><small>Browse server log files</small></a>
         </div>
     </section>
 </main>

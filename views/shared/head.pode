@@ -6,5 +6,12 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/styles/site.css" />
+$(
+    # Hide links to modules that are off: any element with data-module listing a module that did not load.
+    $wzOff = @(Get-PodeState -Name 'WZModulesOff' | Where-Object { $_ })
+    if ($wzOff.Count -gt 0) {
+        '    <style>' + (($wzOff | ForEach-Object { '[data-module~=' + $_ + ']' }) -join ',') + '{display:none!important}</style>'
+    }
+)
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script>if (/[?&]kiosk/i.test(window.location.search)) { document.documentElement.className += ' kiosk'; }</script>

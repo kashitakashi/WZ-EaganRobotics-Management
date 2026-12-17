@@ -48,6 +48,11 @@ Choices are saved in `data/modules.json` (gitignored) and win over `module.json`
 when a module's switch does not match what is loaded. `System` cannot be turned off there.
 The rules are in `WZ-Modules.ps1`, used by both the loader and the page.
 
+Menu links and home page tiles carry `data-module="<name>"` (space-separated when a page needs
+more than one module, e.g. `data-module="arena Game2026"`). When a module is off, its links are
+hidden, and a menu or home section with nothing left in it is hidden too. Give the links of a
+new module the same attribute.
+
 ## init.ps1
 
 Runs after `Restore-PodeState`, so do not overwrite saved state unless you mean to:
