@@ -12,6 +12,7 @@
         powershell  = $PSVersionTable.PSVersion.ToString()
         pode        = if ($pode) { $pode.Version.ToString() } else { '' }
         supervised  = (Test-SysSupervised)
+        service     = (Test-SysUnderService)
         restartMode = if (Test-SysSupervised) { 'process' } else { 'reload' }
     }
 }

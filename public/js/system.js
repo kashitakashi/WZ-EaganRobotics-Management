@@ -224,7 +224,7 @@
             text('sysVersions', 'PowerShell ' + i.powershell + ', Pode ' + i.pode);
             var mode = el('sysMode');
             if (i.supervised) {
-                mode.textContent = 'Full restart (started by start-server.ps1)';
+                mode.textContent = 'Full restart (started by ' + (i.service ? 'the system service' : 'start-server.ps1') + ')';
                 mode.className = '';
             } else {
                 mode.textContent = 'Reload only. Start the server with start-server.ps1 for a full restart.';
@@ -234,8 +234,50 @@
         });
     }
 
+    var lastService = null;
+
+    function loadService() {
+        return api('GET', '/api/system/service').then(function (v) {
+            var state = el('sysSvcState');
+            var unit = el('sysSvcUnit');
+            var btn = el('sysSvcInstall');
+            lastService = v.success ? v : null;
+            state.className = '';
+            unit.className = '';
+            if (!v.success) {
+                state.textContent = v.error || 'Unavailable';
+                state.className = 'sys-warn';
+                unit.textContent = '';
+                btn.disabled = true;
+                return;
+            }
+            if (!v.canInstall) {
+                state.textContent = v.blocker;
+                state.className = 'sys-warn';
+                unit.textContent = v.installed ? v.unitPath : 'Not installed';
+                btn.disabled = true;
+                return;
+            }
+            if (!v.installed) {
+                state.textContent = 'Not installed';
+                state.className = 'sys-warn';
+                unit.textContent = 'Not installed';
+                btn.textContent = 'Install service';
+            } else {
+                var parts = [v.enabled === 'enabled' ? 'Starts at boot' : 'Not enabled (' + (v.enabled || 'unknown') + ')',
+                    v.active === 'active' ? 'running' : (v.active || 'unknown')];
+                state.textContent = parts.join(', ') + (v.underService ? ', this server runs under it' : ', this server was started some other way');
+                if (v.enabled !== 'enabled' || !v.underService) { state.className = 'sys-warn'; }
+                unit.textContent = v.unitPath + (v.upToDate ? '' : ' (different from this version of the repo)');
+                if (!v.upToDate) { unit.className = 'sys-warn'; }
+                btn.textContent = v.underService ? 'Update service' : 'Install service';
+            }
+            if (!busy) { btn.disabled = false; }
+        });
+    }
+
     function refreshAll() {
-        return Promise.all([loadInfo(), loadStatus(), loadLog()]);
+        return Promise.all([loadInfo(), loadStatus(), loadLog(), loadService()]);
     }
 
     function runGit(label, url, body) {
@@ -350,6 +392,38 @@
                     return;
                 }
                 say('Server is shut down. Start it again at the server console.', true);
+            });
+        });
+    });
+
+    el('sysSvcInstall').addEventListener('click', function () {
+        var v = lastService || {};
+        var handover = !v.underService;
+        confirmBox(handover ? 'Install the system service?' : 'Update the system service?',
+            handover
+                ? 'Writes ' + (v.unitPath || 'the unit file') + ' and enables it so the server starts at boot. This server then shuts down and the service starts it again in about 5 s. Every page loses its connection meanwhile. Do not do this during a match.'
+                : 'Rewrites ' + (v.unitPath || 'the unit file') + ' from this version of the repo. The change applies at the next restart.',
+            handover ? 'Install' : 'Update', handover).then(function (ok) {
+            if (!ok) { return; }
+            setBusy(true);
+            say('Installing the service...', false);
+            api('GET', '/api/system/info').then(function (before) {
+                api('POST', '/api/system/service/install', { confirm: 'service' }).then(function (r) {
+                    show(r.output || r.error);
+                    if (!r.success && !r.offline) {
+                        say(r.error || 'Install failed', true);
+                        setBusy(false);
+                        refreshAll();
+                        return;
+                    }
+                    say((r.message || 'Service installed') + (r.handover ? '..' : ''), false);
+                    if (r.handover) {
+                        waitForServer(before.pid, 'process');
+                    } else {
+                        setBusy(false);
+                        refreshAll();
+                    }
+                });
             });
         });
     });

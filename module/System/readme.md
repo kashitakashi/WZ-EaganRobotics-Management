@@ -66,6 +66,12 @@ If the server was started with `./server.ps1` directly, Restart falls back to
 
 After Shut down nothing starts the server again; start it at the server's console.
 
+## System service
+
+The System service card installs `deploy/systemd/wz-server.service` (Linux, systemd, server
+running as root only) and hands the running server over to it. See `deploy/systemd/README.md`.
+Under the service, Restart and Shut down work the same as with `start-server.ps1`.
+
 ## Files
 
 - `routes.ps1` reads `System-Common.ps1` once at startup and passes it to each route with

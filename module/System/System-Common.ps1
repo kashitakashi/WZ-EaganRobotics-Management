@@ -6,41 +6,51 @@
 $SysRestartExitCode = 3
 $SysExitFile = './data/.server-exit'
 
-# Runs git with a fixed argument list in the server folder. No shell is involved, so
-# nothing in the arguments is ever read as a command. Returns ok, code, output.
-function Invoke-SysGit {
+# Runs a program with a fixed argument list in the server folder. No shell is involved, so
+# nothing in the arguments is ever read as a command. Returns ok, code, output, stdout.
+function Invoke-SysProcess {
     param(
-        [Parameter(Mandatory)] [string[]] $GitArgs,
-        [int] $TimeoutSec = 60
+        [Parameter(Mandatory)] [string] $FileName,
+        [string[]] $ArgumentList = @(),
+        [int] $TimeoutSec = 60,
+        [hashtable] $Environment = @{}
     )
-    $psi = [System.Diagnostics.ProcessStartInfo]::new('git')
+    $psi = [System.Diagnostics.ProcessStartInfo]::new($FileName)
     $psi.WorkingDirectory = (Get-PodeServerPath)
-    foreach ($a in $GitArgs) { $psi.ArgumentList.Add($a) }
+    foreach ($a in $ArgumentList) { $psi.ArgumentList.Add($a) }
     $psi.UseShellExecute = $false
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.RedirectStandardInput = $true
-    # Never wait on a password prompt: a page request has nobody to answer it.
-    $psi.Environment['GIT_TERMINAL_PROMPT'] = '0'
-    $psi.Environment['GCM_INTERACTIVE'] = 'never'
     $psi.Environment['LC_ALL'] = 'C'
+    foreach ($k in $Environment.Keys) { $psi.Environment[$k] = $Environment[$k] }
     try {
         $p = [System.Diagnostics.Process]::Start($psi)
     } catch {
-        return [pscustomobject]@{ ok = $false; code = -1; output = "git could not be started: $($_.Exception.Message)" }
+        return [pscustomobject]@{ ok = $false; code = -1; output = "$FileName could not be started: $($_.Exception.Message)"; stdout = '' }
     }
     $p.StandardInput.Close()
     $outTask = $p.StandardOutput.ReadToEndAsync()
     $errTask = $p.StandardError.ReadToEndAsync()
     if (-not $p.WaitForExit($TimeoutSec * 1000)) {
         try { $p.Kill($true) } catch { }
-        return [pscustomobject]@{ ok = $false; code = -1; output = "git $($GitArgs[0]) took longer than $TimeoutSec seconds and was stopped" }
+        return [pscustomobject]@{ ok = $false; code = -1; output = "$FileName $($ArgumentList[0]) took longer than $TimeoutSec seconds and was stopped"; stdout = '' }
     }
     $p.WaitForExit()
     $out = $outTask.Result
     $err = $errTask.Result
     $text = (@($out.TrimEnd(), $err.TrimEnd()) | Where-Object { $_ }) -join "`n"
     return [pscustomobject]@{ ok = ($p.ExitCode -eq 0); code = $p.ExitCode; output = $text; stdout = $out }
+}
+
+# Runs git with a fixed argument list in the server folder.
+function Invoke-SysGit {
+    param(
+        [Parameter(Mandatory)] [string[]] $GitArgs,
+        [int] $TimeoutSec = 60
+    )
+    # Never wait on a password prompt: a page request has nobody to answer it.
+    return Invoke-SysProcess -FileName 'git' -ArgumentList $GitArgs -TimeoutSec $TimeoutSec -Environment @{ GIT_TERMINAL_PROMPT = '0'; GCM_INTERACTIVE = 'never' }
 }
 
 function Get-SysLines([string]$text) {
@@ -128,5 +138,69 @@ function Save-SysServerState {
     try { Disconnect-PodeWebSocket -Name 'CA' } catch { }
 }
 
-# True when start-server.ps1 started this server, so a full restart can happen.
+# True when start-server.ps1 or the system service started this server, so a full restart can happen.
 function Test-SysSupervised { return ($env:WZ_SUPERVISOR -eq '1') }
+
+# ---- System service (systemd) ------------------------------------------------------------
+# The page can install deploy/systemd/wz-server.service so the server starts at boot.
+# routes.ps1 reads that file once and passes it in as $SysServiceTemplate.
+$SysServiceName = 'wz-server.service'
+$SysServiceUnitPath = '/etc/systemd/system/wz-server.service'
+
+# True when this process was started by the wz-server service (the unit sets WZ_SERVICE).
+function Test-SysUnderService { return ($env:WZ_SERVICE -eq 'wz-server') }
+
+function Invoke-SysSystemctl([string[]]$SysArgs) {
+    return Invoke-SysProcess -FileName 'systemctl' -ArgumentList $SysArgs -TimeoutSec 30
+}
+
+# Why the service cannot be installed here, or $null when it can.
+function Get-SysServiceBlocker {
+    if (-not $IsLinux) { return 'The system service is only for Linux (the LXC container).' }
+    if (-not (Test-Path '/run/systemd/system')) { return 'This machine is not running systemd.' }
+    $id = Invoke-SysProcess -FileName 'id' -ArgumentList @('-u')
+    if (-not $id.ok -or $id.stdout.Trim() -ne '0') { return 'The server is not running as root, so it cannot write to /etc/systemd/system.' }
+    return $null
+}
+
+# The unit file for this server: the repo's template with WorkingDirectory and ExecStart
+# pointed at the folder this server runs from and the pwsh that is running it.
+function New-SysServiceUnit([string]$Template) {
+    $dir = (Get-PodeServerPath).TrimEnd('/')
+    $pwsh = (Get-Process -Id $PID).Path
+    foreach ($p in @($dir, $pwsh)) {
+        # systemd reads % as a specifier and treats quotes and backslashes specially.
+        if ($p -match '[%"\\\r\n]') { throw "The path '$p' has characters a systemd unit cannot hold. Install the service by hand (deploy/systemd/README.md)." }
+    }
+    function Quote([string]$v) { if ($v -match '\s') { return '"' + $v + '"' } return $v }
+    $script = Quote ($dir + '/server.ps1')
+    $unit = ($Template -replace "`r`n", "`n")
+    $unit = $unit -replace '(?m)^WorkingDirectory=.*$', "WorkingDirectory=$dir"
+    $unit = $unit -replace '(?m)^ExecStart=.*$', "ExecStart=$(Quote $pwsh) -NoProfile -NonInteractive -File $script"
+    return $unit
+}
+
+# What the page shows about the service.
+function Get-SysServiceStatus([string]$Template) {
+    $blocker = Get-SysServiceBlocker
+    $installed = Test-Path $SysServiceUnitPath
+    $s = [ordered]@{
+        canInstall   = ($null -eq $blocker)
+        blocker      = $blocker
+        unitPath     = $SysServiceUnitPath
+        installed    = $installed
+        upToDate     = $false
+        enabled      = ''
+        active       = ''
+        underService = (Test-SysUnderService)
+    }
+    if ($installed -and $null -eq $blocker) {
+        try {
+            $current = (Get-Content -Path $SysServiceUnitPath -Raw) -replace "`r`n", "`n"
+            $s.upToDate = ($current.TrimEnd() -eq (New-SysServiceUnit $Template).TrimEnd())
+        } catch { }
+        $s.enabled = (Invoke-SysSystemctl @('is-enabled', $SysServiceName)).stdout.Trim()
+        $s.active = (Invoke-SysSystemctl @('is-active', $SysServiceName)).stdout.Trim()
+    }
+    return $s
+}

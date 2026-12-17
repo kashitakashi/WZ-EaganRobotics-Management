@@ -16,7 +16,25 @@ use `start-server.ps1` inside the service. The unit sets `WZ_SUPERVISOR=1`, whic
 `/system` that Restart can exit the process and be started again (a full restart that loads
 `server.ps1` and `WZ-Server-Core.ps1` after a pull).
 
-## Install
+## Install from the web page
+
+Once the server runs as root in the container (steps 1 and 2 below, then `pwsh ./start-server.ps1`),
+open `/system` and press **Install service** in the System service card. It:
+
+1. writes `/etc/systemd/system/wz-server.service` from this file, with `WorkingDirectory=` and
+   `ExecStart=` set to the folder and pwsh the server is running from,
+2. runs `systemctl daemon-reload` and `systemctl enable wz-server`,
+3. sets a one-off timer to start the service in 5 s and shuts the running server down, so the
+   service takes over port 80.
+
+The card then shows whether the service is enabled and running, and whether the installed
+unit still matches the repo. When the server already runs under the service, the button
+reads **Update service** and only rewrites the unit; it applies at the next restart.
+
+The button is disabled when the server isn't on Linux, systemd isn't running, or the server
+isn't running as root.
+
+## Install by hand
 
 Run as root inside the container.
 
@@ -66,4 +84,5 @@ After a crash loop (5 failed starts in 2 minutes) systemd stops trying. Fix the 
 `systemctl reset-failed wz-server && systemctl start wz-server`.
 
 The unit is copied, not linked, so a `git pull` doesn't change the installed copy. If
-`wz-server.service` changes in the repo, copy it again and run `systemctl daemon-reload`.
+`wz-server.service` changes in the repo, press **Update service** on `/system`, or copy it
+again and run `systemctl daemon-reload`.
