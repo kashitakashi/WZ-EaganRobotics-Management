@@ -42,6 +42,12 @@ To skip modules on one machine only, add them to `data/server.json`:
 "disabledModules": ["music", "Stacklight"]
 ```
 
+Or use the **Modules** page (System menu, `/system/modules`): each module has an on/off switch.
+Choices are saved in `data/modules.json` (gitignored) and win over `module.json` and
+`disabledModules`. A change takes effect at the next restart; the page shows a Restart button
+when a module's switch does not match what is loaded. `System` cannot be turned off there.
+The rules are in `WZ-Modules.ps1`, used by both the loader and the page.
+
 ## init.ps1
 
 Runs after `Restore-PodeState`, so do not overwrite saved state unless you mean to:

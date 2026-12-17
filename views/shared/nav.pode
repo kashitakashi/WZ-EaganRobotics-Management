@@ -43,6 +43,7 @@
                 <a href="/arena/wstest">WS Test</a>
                 <a href="/arena/log">Logs</a>
                 <a href="/system">Server Admin</a>
+                <a href="/system/modules">Modules</a>
             </div>
         </div>
     </div>

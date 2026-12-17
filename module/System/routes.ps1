@@ -1,6 +1,7 @@
 # System module routes - loaded automatically by WZ-Server-Core.ps1
 #
 #   Page : /system                      server admin page
+#          /system/modules              turn modules on or off (takes effect after a restart)
 #   API  : GET  /api/system/info        process id, uptime, versions, restart mode
 #          GET  /api/system/git/status  branch, commit, upstream, ahead/behind, changes, branches
 #          GET  /api/system/git/log     last 20 commits
@@ -10,6 +11,8 @@
 #          POST /api/system/git/source  { confirm: "source", id }      add a source from sources.json as a remote, fetch it
 #          POST /api/system/restart     { confirm: "restart" }
 #          POST /api/system/shutdown    { confirm: "shutdown" }
+#          GET  /api/system/modules     every module: description, order, on at next start, loaded now
+#          POST /api/system/modules     { confirm: "modules", name, enabled }  write data/modules.json
 #          GET  /api/system/service     systemd service: installed, enabled, running
 #          POST /api/system/service/install { confirm: "service" }  write the unit, enable it, and
 #                                       hand this server over to the service
@@ -28,7 +31,12 @@ $SysSourcesJson = Get-Content -Path './module/System/sources.json' -Raw
 # systemd unit template for Install service.
 $SysServiceTemplate = if (Test-Path './deploy/systemd/wz-server.service') { Get-Content -Path './deploy/systemd/wz-server.service' -Raw } else { '' }
 
+# Module list rules (shared with the loader) and the modules that loaded at this start.
+$SysModulesCode = Get-Content -Path './WZ-Modules.ps1' -Raw
+$SysLoadedModules = @($wzModules | ForEach-Object { $_.Name })
+
 Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'system/index' }
+Add-PodeRoute -Method Get -Path '/system/modules' -ScriptBlock { Write-PodeViewResponse -Path 'system/modules' }
 
 Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Get  -Path '/info'       -FilePath './module/System/api/info.ps1'
@@ -40,6 +48,8 @@ Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Post -Path '/git/source' -FilePath './module/System/api/git-source.ps1'
     Add-PodeRoute -Method Post -Path '/restart'    -FilePath './module/System/api/restart.ps1'
     Add-PodeRoute -Method Post -Path '/shutdown'   -FilePath './module/System/api/shutdown.ps1'
+    Add-PodeRoute -Method Get  -Path '/modules'    -FilePath './module/System/api/modules-list.ps1'
+    Add-PodeRoute -Method Post -Path '/modules'    -FilePath './module/System/api/modules-set.ps1'
     Add-PodeRoute -Method Get  -Path '/service'    -FilePath './module/System/api/service-status.ps1'
     Add-PodeRoute -Method Post -Path '/service/install' -FilePath './module/System/api/service-install.ps1'
     Add-PodeRoute -Method Post -Path '/service/enable'  -FilePath './module/System/api/service-enable.ps1'

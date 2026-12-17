@@ -508,3 +508,30 @@ input[type="range"] { width: 100%; }
 @media (max-width: 700px) {
   .sys-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Modules page (/system/modules) ---------- */
+.mod-restart { border-left: 4px solid #fbbf24; }
+.mod-restart .sys-head { margin: 0; flex-wrap: wrap; gap: .75rem; }
+.mod-restart p { margin: 0; font-weight: 600; }
+.mod-table td { vertical-align: middle; }
+.mod-name { font-weight: 600; white-space: nowrap; }
+.mod-state { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.mod-state.on { background: rgba(22, 163, 74, .2); color: #4ade80; }
+.mod-state.off { background: rgba(148, 163, 184, .15); color: var(--muted); }
+.mod-pending { display: block; margin-top: .25rem; font-size: .8rem; color: #fbbf24; }
+/* on/off switch: a checkbox drawn as a slider */
+.mod-switch { position: relative; display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 600; color: var(--text); }
+.mod-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.mod-switch .track { width: 2.75rem; height: 1.5rem; border-radius: 999px; background: var(--border); position: relative; transition: background .15s; flex: none; }
+.mod-switch .track::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; transition: transform .15s; }
+.mod-switch input:checked + .track { background: #16a34a; }
+.mod-switch input:checked + .track::after { transform: translateX(1.25rem); }
+.mod-switch input:focus-visible + .track { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mod-switch input:disabled + .track { opacity: .5; }
+.mod-switch.locked { cursor: not-allowed; color: var(--muted); }
+@media (max-width: 700px) {
+  .mod-table thead { display: none; }
+  .mod-table tr { display: grid; grid-template-columns: 1fr auto; gap: .25rem .75rem; padding: .6rem 0; border-bottom: 1px solid var(--border); }
+  .mod-table td { display: block; border: 0; padding: 0; }
+  .mod-table td.mod-desc { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
+}
