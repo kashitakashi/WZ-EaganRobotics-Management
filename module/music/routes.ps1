@@ -23,22 +23,31 @@ Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
     . ./module/music/Music-Common.ps1
     if ($webevent.method -eq "post") {
         Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
+            $cfg = Get-WZMusicPlayerConfig
             # A blank field keeps local mode for that part (localhost / 8880)
             $ip = ([string]$webevent.data.MusicPlayerIP).Trim()
             $port = ([string]$webevent.data.MusicPort).Trim()
-            if (-not $ip) { $ip = 'localhost' }
-            if (-not $port) { $port = '8880' }
-            $playerconfig = @{"MusicPlayerIP" = $ip; "MusicPort" = $port;}
-            Set-PodeState -Name "PlayerConfig" -Value $playerconfig
-            ConvertTo-Json $playerconfig | Out-File "./data/config.json"
+            $cfg.MusicPlayerIP = if ($ip) { $ip } else { 'localhost' }
+            $cfg.MusicPort = if ($port) { $port } else { '8880' }
+            # Beefweb "Require authentication". A blank password keeps the saved one.
+            $cfg.BeefwebAuth = ([string]$webevent.data.BeefwebAuth) -in @('on', 'true', '1')
+            $cfg.BeefwebUser = ([string]$webevent.data.BeefwebUser).Trim()
+            $newPass = [string]$webevent.data.BeefwebPassword
+            if ($newPass) { $cfg.BeefwebPassword = $newPass }
+            Save-WZMusicPlayerConfig $cfg
+            # only the address goes in Pode state (saved to state.json), never the password
+            Set-PodeState -Name "PlayerConfig" -Value @{"MusicPlayerIP" = $cfg.MusicPlayerIP; "MusicPort" = $cfg.MusicPort;}
         }
         Save-PodeState -Path './data/state.json'
     }
-    # Fill the form with the address in use now
+    # Fill the form with what is in use now
     $cfg = Get-WZMusicPlayerConfig
     Write-PodeViewResponse -Path "setup" -Folder "music" -Data @{
         MusicPlayerIP = [System.Net.WebUtility]::HtmlEncode($cfg.MusicPlayerIP)
         MusicPort     = [System.Net.WebUtility]::HtmlEncode($cfg.MusicPort)
+        AuthChecked   = if ($cfg.BeefwebAuth) { 'checked' } else { '' }
+        BeefwebUser   = [System.Net.WebUtility]::HtmlEncode($cfg.BeefwebUser)
+        PasswordHint  = if ($cfg.BeefwebPassword) { 'Saved. Leave blank to keep it' } else { 'Password' }
     }
 }
 
@@ -55,7 +64,7 @@ try {
     }
 }
 catch {
-    Write-Host "Music: Beefweb not reachable at $(Get-WZMusicPlayerAddress), check http://$podeServer/setup"
+    Write-Host "Music: Beefweb at $(Get-WZMusicPlayerAddress) not usable ($($_.Exception.Message)), check http://$podeServer/setup"
 }
 
 Add-PodeRoute -Method get -Path "/music" -FilePath "./module/music/front/music.ps1"

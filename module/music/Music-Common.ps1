@@ -22,18 +22,39 @@ $WZMusicSlots = @(
     [pscustomobject]@{ Key = 'Walkout';     Label = 'Walk Out' }
 )
 
-# Saved Beefweb address from ./data/config.json (written by /setup).
+# Saved Beefweb settings from ./data/config.json (written by /setup, gitignored).
 # A missing or blank IP/port falls back to local mode, localhost:8880.
+# BeefwebAuth/BeefwebUser/BeefwebPassword match Beefweb's "Require authentication"
+# (HTTP Basic). The password stays in that file: it is never put in Pode state
+# (state.json) or sent back to the browser.
 function Get-WZMusicPlayerConfig {
     $ip = 'localhost'; $port = '8880'; $saved = $false
+    $auth = $false; $user = ''; $pass = ''
     if (Test-Path './data/config.json') {
         try {
             $cfg = Get-Content './data/config.json' -Raw | ConvertFrom-Json
             if (-not [string]::IsNullOrWhiteSpace($cfg.MusicPlayerIP)) { $ip = ([string]$cfg.MusicPlayerIP).Trim(); $saved = $true }
             if (-not [string]::IsNullOrWhiteSpace($cfg.MusicPort))     { $port = ([string]$cfg.MusicPort).Trim() }
+            if ($null -ne $cfg.BeefwebAuth) { $auth = [bool]$cfg.BeefwebAuth }
+            if ($cfg.BeefwebUser)           { $user = [string]$cfg.BeefwebUser }
+            if ($cfg.BeefwebPassword)       { $pass = [string]$cfg.BeefwebPassword }
         } catch { Write-Host "Music: data/config.json could not be read, using localhost:8880" }
     }
-    return [pscustomobject]@{ MusicPlayerIP = $ip; MusicPort = $port; Saved = $saved }
+    return [pscustomobject]@{
+        MusicPlayerIP = $ip; MusicPort = $port; Saved = $saved
+        BeefwebAuth = $auth; BeefwebUser = $user; BeefwebPassword = $pass
+    }
+}
+
+function Save-WZMusicPlayerConfig($Config) {
+    if (-not (Test-Path './data')) { New-Item -ItemType Directory -Path './data' | Out-Null }
+    [ordered]@{
+        MusicPlayerIP   = $Config.MusicPlayerIP
+        MusicPort       = $Config.MusicPort
+        BeefwebAuth     = [bool]$Config.BeefwebAuth
+        BeefwebUser     = [string]$Config.BeefwebUser
+        BeefwebPassword = [string]$Config.BeefwebPassword
+    } | ConvertTo-Json | Set-Content -Path './data/config.json'
 }
 
 # Beefweb address as host:port.
@@ -42,10 +63,34 @@ function Get-WZMusicPlayerAddress {
     return "$($cfg.MusicPlayerIP):$($cfg.MusicPort)"
 }
 
+# Every call to Beefweb goes through here, so the login is sent when
+# "Require authentication" is on. Same -Uri/-Method/-TimeoutSec as Invoke-RestMethod.
+function Invoke-WZBeefweb {
+    param([Parameter(Mandatory)][string]$Uri, [string]$Method = 'Get', [int]$TimeoutSec = 5)
+    $cfg = Get-WZMusicPlayerConfig
+    $headers = @{}
+    if ($cfg.BeefwebAuth) {
+        $token = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("$($cfg.BeefwebUser):$($cfg.BeefwebPassword)"))
+        $headers['Authorization'] = "Basic $token"
+    }
+    try {
+        return Invoke-RestMethod -Uri $Uri -Method $Method -Headers $headers -TimeoutSec $TimeoutSec
+    }
+    catch {
+        $code = $null
+        try { $code = [int]$_.Exception.Response.StatusCode } catch { }
+        if ($code -eq 401) {
+            if ($cfg.BeefwebAuth) { throw "Beefweb refused the user name or password (401). Check them on Player Setup." }
+            throw "Beefweb requires a login (401). Turn on Require authentication on Player Setup and enter the user name and password."
+        }
+        throw
+    }
+}
+
 # Playlists Beefweb has right now: id, title, itemCount. Throws if Beefweb can't be reached.
 function Get-WZBeefwebPlaylists {
     param([string]$Address = (Get-WZMusicPlayerAddress))
-    $res = Invoke-RestMethod -Uri "http://$Address/api/playlists" -TimeoutSec 5
+    $res = Invoke-WZBeefweb -Uri "http://$Address/api/playlists" -TimeoutSec 5
     return @($res.playlists | ForEach-Object {
         [pscustomobject]@{ id = [string]$_.id; title = [string]$_.title; itemCount = [int]$_.itemCount }
     })

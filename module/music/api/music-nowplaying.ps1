@@ -4,10 +4,10 @@
     . ./module/music/Music-Common.ps1
     $address = Get-WZMusicPlayerAddress
     try {
-        $q = Invoke-RestMethod -TimeoutSec 3 -Uri "http://$address/api/query?player=true&playlists=true&trcolumns=%25title%25,%25artist%25,%25album%25"
+        $q = Invoke-WZBeefweb -TimeoutSec 3 -Uri "http://$address/api/query?player=true&playlists=true&trcolumns=%25title%25,%25artist%25,%25album%25"
     }
     catch {
-        Write-PodeJsonResponse -Value @{ connected = $false; address = $address; error = "Beefweb not reachable at $address" }
+        Write-PodeJsonResponse -Value @{ connected = $false; address = $address; error = "Beefweb at ${address}: $($_.Exception.Message)" }
         return
     }
     $player = $q.player

@@ -5,7 +5,11 @@
 
             # Beefweb playlist for each slot, from the links on the Player Setup page
             # (falls back to a playlist named like the slot)
-            $Pindex = Get-WZMusicPlaylistIds -Address $apiIPPort
+            try { $Pindex = Get-WZMusicPlaylistIds -Address $apiIPPort }
+            catch {
+                Write-PodeJsonResponse -StatusCode 502 -Value @{ Player = $WebEvent.Data.Player; error = "Beefweb: $($_.Exception.Message)" }
+                return
+            }
             Lock-PodeObject -Name "playlistlock" -ScriptBlock {
                 Set-PodeState -Name "PlaylistConfig" -Value $Pindex | Out-Null
             }
@@ -36,62 +40,68 @@
             $payload | Add-Member -MemberType NoteProperty -Name Player -Value $action
 
             
-            switch ($action) {
-                "Walkin" { 
-                    $url = "http://$apiIPPort/api/playlists/$pWalkin/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
-                    Write-Debug $url
-                    $playlist =(Invoke-RestMethod -Uri $url)
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pWalkin/$index" -Method Post
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pWalkin
+            try {
+                switch ($action) {
+                    "Walkin" { 
+                        $url = "http://$apiIPPort/api/playlists/$pWalkin/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+                        Write-Debug $url
+                        $playlist =(Invoke-WZBeefweb -Uri $url)
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pWalkin/$index" -Method Post
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pWalkin
         
-                }
-                "Startup" { 
-                    $playlist =(Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$pStartup/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25")
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pStartup/$index" -Method Post
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pStartup
-
-            }
-                "Inbetween" {
-                    $playlist = Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$pInbetween/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pInbetween/$index" -Method Post
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pInbetween
-            }
-                "TeamIntro" {
-                    $playlist = Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$pTeamIntro/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pTeamIntro/$index" -Method Post 
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pTeamIntro 
+                    }
+                    "Startup" { 
+                        $playlist =(Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$pStartup/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25")
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pStartup/$index" -Method Post
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pStartup
 
                 }
-                "Gameon" {
-                    $playlist = Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$pGameOn/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pGameOn/$index" -Method Post
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pGameOn
+                    "Inbetween" {
+                        $playlist = Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$pInbetween/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pInbetween/$index" -Method Post
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pInbetween
                 }
-                "WalkOut" {
-                    $playlist =(Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$pWalkOut/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25")
-                    $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pWalkOut/$index" -Method Post
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pWalkout
+                    "TeamIntro" {
+                        $playlist = Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$pTeamIntro/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pTeamIntro/$index" -Method Post 
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pTeamIntro 
+
+                    }
+                    "Gameon" {
+                        $playlist = Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$pGameOn/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pGameOn/$index" -Method Post
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pGameOn
+                    }
+                    "WalkOut" {
+                        $playlist =(Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$pWalkOut/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25")
+                        $index = Get-Random -Minimum 0 -Maximum $playlist.playlistItems.totalCount
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pWalkOut/$index" -Method Post
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pWalkout
         
 
-                }
-                "CrowdRally" {
-                    $index = $Webevent.Data.Crowdrallysong
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/play/$pCrowdRally/$index" -Method Post  
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pCrowdRally
+                    }
+                    "CrowdRally" {
+                        $index = $Webevent.Data.Crowdrallysong
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/play/$pCrowdRally/$index" -Method Post  
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value $pCrowdRally
 
-                }
-                "pauseAll" {
-                    Invoke-RestMethod -Uri "http://$apiIPPort/api/player/pause" -Method Post
+                    }
+                    "pauseAll" {
+                        Invoke-WZBeefweb -Uri "http://$apiIPPort/api/player/pause" -Method Post
             
-                    $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value "Paused"
-                        }
-                Default {}  
-            }        
+                        $payload | Add-Member -MemberType NoteProperty -Name playlistID -Value "Paused"
+                            }
+                    Default {}  
+                }
+            }
+            catch {
+                Write-PodeJsonResponse -StatusCode 502 -Value @{ Player = $action; error = "Beefweb: $($_.Exception.Message)" }
+                return
+            }
             Write-PodeJsonResponse -Value $payload
         }

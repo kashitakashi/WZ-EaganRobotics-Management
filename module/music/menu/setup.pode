@@ -24,6 +24,20 @@ $(Use-PodePartialView -Path 'shared/nav')
                 </div>
             </div>
             <div class="form-row">
+                <label class="check-row"><input type="checkbox" id="BeefwebAuth" name="BeefwebAuth" value="on" $($data.AuthChecked) /> Beefweb requires authentication</label>
+                <p class="note">Turn this on when "Require authentication" is checked in foobar2000 under Preferences &gt; Tools &gt; Beefweb Remote Control, and use the same user name and password.</p>
+            </div>
+            <div class="form-row split">
+                <div>
+                    <label for="BeefwebUser">User name</label>
+                    <input type="text" id="BeefwebUser" name="BeefwebUser" autocomplete="off" value="$($data.BeefwebUser)" />
+                </div>
+                <div>
+                    <label for="BeefwebPassword">Password</label>
+                    <input type="password" id="BeefwebPassword" name="BeefwebPassword" autocomplete="new-password" placeholder="$($data.PasswordHint)" />
+                </div>
+            </div>
+            <div class="form-row">
                 <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
             </div>
         </form>

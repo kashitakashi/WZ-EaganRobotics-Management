@@ -5,7 +5,7 @@
     try {
         $rallyid = (Get-WZMusicPlaylistIds -Address $apiIPPort).CrowdRally
         if ($rallyid) {
-            $playlist = Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$rallyid/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+            $playlist = Invoke-WZBeefweb -Uri "http://$apiIPPort/api/playlists/$rallyid/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
             $items = $playlist.playlistItems.items
         }
     }
