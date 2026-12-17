@@ -9,6 +9,7 @@ Add-PodeRouteGroup -Path '/api' -Routes {
         }
     }
     Add-PodeRoute -Method Get,Post -Path "/music/playlists" -FilePath "./module/music/api/music-playlists.ps1"
+    Add-PodeRoute -Method Get -Path "/music/nowplaying" -FilePath "./module/music/api/music-nowplaying.ps1"
     Add-PodeRoute -Method get -Path "/Music/automation" -ScriptBlock {
         Lock-PodeObject -Name "PlayerAutomationLock" -CheckGlobal -ScriptBlock{
             $payload = Get-PodeState -Name "AutomationStatus"

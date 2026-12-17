@@ -3,6 +3,7 @@
 <head>
 $(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Music Control' })
     <script type="application/javascript" src="/js/MusicControl.js"></script>
+    <script src="/js/music-nowplaying.js" defer></script>
 </head>
 <body>
 $(Use-PodePartialView -Path 'shared/nav')
@@ -10,6 +11,17 @@ $(Use-PodePartialView -Path 'shared/nav')
     <div class="page-header">
         <h1>Music Control</h1>
         <p>Switch the arena playlist or cue a crowd rally song</p>
+    </div>
+    <div class="card now-playing" id="nowPlaying" data-state="unknown" role="status" aria-live="polite">
+        <span class="np-state" id="npState">Checking...</span>
+        <div class="np-main">
+            <div class="np-song" id="npSong">&nbsp;</div>
+            <div class="np-playlist" id="npPlaylist">&nbsp;</div>
+        </div>
+        <div class="np-time">
+            <span id="npTime">&nbsp;</span>
+            <div class="np-bar"><div class="np-fill" id="npFill"></div></div>
+        </div>
     </div>
     <div class="music-layout">
         <div class="card">
