@@ -76,8 +76,10 @@ $(Use-PodePartialView -Path 'shared/nav')
         </dl>
         <div class="toolbar sys-actions">
             <button type="button" class="btn" id="sysSvcInstall" disabled>Install service</button>
+            <button type="button" class="btn btn-ghost" id="sysSvcToggle" hidden>Disable at boot</button>
+            <button type="button" class="btn btn-danger" id="sysSvcUninstall" hidden>Uninstall service</button>
         </div>
-        <p class="note">Installs wz-server.service so the server starts when the container boots and comes back after a crash. Restart and Shut down on this page keep working. The first install shuts this server down and the service starts it again a few seconds later.</p>
+        <p class="note">Installs wz-server.service so the server starts when the container boots and comes back after a crash. Restart and Shut down on this page keep working. The first install shuts this server down and the service starts it again a few seconds later. Disable keeps the server running but stops it starting at boot. Uninstall removes the service; if the server runs under it, the server shuts down too.</p>
     </div>
 
     <div class="card sys-section">

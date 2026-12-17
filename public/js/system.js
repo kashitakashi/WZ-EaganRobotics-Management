@@ -241,7 +241,10 @@
             var state = el('sysSvcState');
             var unit = el('sysSvcUnit');
             var btn = el('sysSvcInstall');
+            var toggle = el('sysSvcToggle');
+            var remove = el('sysSvcUninstall');
             lastService = v.success ? v : null;
+            toggle.hidden = remove.hidden = !(v.success && v.canInstall && v.installed);
             state.className = '';
             unit.className = '';
             if (!v.success) {
@@ -271,8 +274,9 @@
                 unit.textContent = v.unitPath + (v.upToDate ? '' : ' (different from this version of the repo)');
                 if (!v.upToDate) { unit.className = 'sys-warn'; }
                 btn.textContent = v.underService ? 'Update service' : 'Install service';
+                toggle.textContent = v.enabled === 'enabled' ? 'Disable at boot' : 'Enable at boot';
             }
-            if (!busy) { btn.disabled = false; }
+            if (!busy) { btn.disabled = toggle.disabled = remove.disabled = false; }
         });
     }
 
@@ -424,6 +428,59 @@
                         refreshAll();
                     }
                 });
+            });
+        });
+    });
+
+    function runService(label, url, body) {
+        setBusy(true);
+        say(label + '...', false);
+        return api('POST', url, body).then(function (r) {
+            show(r.output || r.error);
+            if (r.success) { say(r.message || label + ' done', false); } else { say(r.error || label + ' failed', true); }
+            setBusy(false);
+            return refreshAll();
+        });
+    }
+
+    el('sysSvcToggle').addEventListener('click', function () {
+        var v = lastService || {};
+        if (v.enabled === 'enabled') {
+            confirmBox('Stop the server starting at boot?',
+                'Disables wz-server.service. The server keeps running now, but after the container reboots someone has to start it at the console.',
+                'Disable', false).then(function (ok) {
+                if (ok) { runService('Disable', '/api/system/service/disable', { confirm: 'service-disable' }); }
+            });
+        } else {
+            runService('Enable', '/api/system/service/enable', { confirm: 'service-enable' });
+        }
+    });
+
+    el('sysSvcUninstall').addEventListener('click', function () {
+        var v = lastService || {};
+        confirmBox('Uninstall the system service?',
+            'Disables wz-server.service and deletes ' + (v.unitPath || 'its unit file') + '.' + (v.underService
+                ? ' This server runs under the service, so it shuts down too. Start it again at the console with start-server.ps1. Do not do this during a match.'
+                : ' The running server keeps running.'),
+            'Uninstall', true).then(function (ok) {
+            if (!ok) { return; }
+            setBusy(true);
+            say('Uninstalling the service...', false);
+            api('POST', '/api/system/service/uninstall', { confirm: 'service-uninstall' }).then(function (r) {
+                show(r.output || r.error);
+                if (!r.success && !r.offline) {
+                    say(r.error || 'Uninstall failed', true);
+                    setBusy(false);
+                    refreshAll();
+                    return;
+                }
+                if (r.stopping || r.offline) {
+                    say(r.message || 'Service uninstalled. The server is shut down; start it again at the console.', true);
+                    return;
+                }
+                say(r.message || 'Service uninstalled', false);
+                setBusy(false);
+                refreshAll();
             });
         });
     });

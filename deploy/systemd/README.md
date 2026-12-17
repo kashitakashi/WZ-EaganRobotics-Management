@@ -31,7 +31,15 @@ The card then shows whether the service is enabled and running, and whether the 
 unit still matches the repo. When the server already runs under the service, the button
 reads **Update service** and only rewrites the unit; it applies at the next restart.
 
-The button is disabled when the server isn't on Linux, systemd isn't running, or the server
+Once installed the card also has:
+
+- **Disable at boot** / **Enable at boot**: `systemctl disable` / `enable`. The running server
+  is left alone; disabled, it won't start after the container reboots.
+- **Uninstall service**: disables the service and deletes the unit file. If the server runs
+  under the service it shuts down too (exit 0, so systemd doesn't start it again); start it
+  at the console with `pwsh ./start-server.ps1`.
+
+The buttons are disabled when the server isn't on Linux, systemd isn't running, or the server
 isn't running as root.
 
 ## Install by hand

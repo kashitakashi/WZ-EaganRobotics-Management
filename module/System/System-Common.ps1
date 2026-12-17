@@ -204,3 +204,12 @@ function Get-SysServiceStatus([string]$Template) {
     }
     return $s
 }
+
+# systemctl enable or disable for the service. Leaves the running server alone.
+function Invoke-SysServiceToggle([ValidateSet('enable', 'disable')][string]$Action) {
+    $blocker = Get-SysServiceBlocker
+    if ($blocker) { return [pscustomobject]@{ ok = $false; output = $blocker } }
+    if (-not (Test-Path $SysServiceUnitPath)) { return [pscustomobject]@{ ok = $false; output = 'The service is not installed.' } }
+    $r = Lock-PodeObject -Name 'SystemGitLock' -Return -ScriptBlock { Invoke-SysSystemctl @($Action, $SysServiceName) }
+    return [pscustomobject]@{ ok = $r.ok; output = "systemctl $Action $SysServiceName" + $(if ($r.output) { "`n$($r.output)" }) }
+}

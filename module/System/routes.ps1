@@ -13,6 +13,9 @@
 #          GET  /api/system/service     systemd service: installed, enabled, running
 #          POST /api/system/service/install { confirm: "service" }  write the unit, enable it, and
 #                                       hand this server over to the service
+#          POST /api/system/service/enable    { confirm: "service-enable" }    start at boot
+#          POST /api/system/service/disable   { confirm: "service-disable" }   don't start at boot
+#          POST /api/system/service/uninstall { confirm: "service-uninstall" } disable, delete the unit
 #
 # Only the fixed git commands in System-Common.ps1 can run. Nothing the browser sends is
 # passed to git except a branch name, and only when it exactly matches an existing branch.
@@ -39,4 +42,7 @@ Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Post -Path '/shutdown'   -FilePath './module/System/api/shutdown.ps1'
     Add-PodeRoute -Method Get  -Path '/service'    -FilePath './module/System/api/service-status.ps1'
     Add-PodeRoute -Method Post -Path '/service/install' -FilePath './module/System/api/service-install.ps1'
+    Add-PodeRoute -Method Post -Path '/service/enable'  -FilePath './module/System/api/service-enable.ps1'
+    Add-PodeRoute -Method Post -Path '/service/disable' -FilePath './module/System/api/service-disable.ps1'
+    Add-PodeRoute -Method Post -Path '/service/uninstall' -FilePath './module/System/api/service-uninstall.ps1'
 }
