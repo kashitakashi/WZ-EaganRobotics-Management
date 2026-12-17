@@ -19,15 +19,26 @@ Add-PodeRouteGroup -Path '/api' -Routes {
 
 # Music player setup page, always registered so the menu link works
 Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
+    . ./module/music/Music-Common.ps1
     if ($webevent.method -eq "post") {
         Lock-PodeObject -Name "PlayerConfigLock" -CheckGlobal -ScriptBlock{
-            $playerconfig = @{"MusicPlayerIP" = $webevent.data.MusicPlayerIP;"MusicPort" = $webevent.data.MusicPort;}
+            # A blank field keeps local mode for that part (localhost / 8880)
+            $ip = ([string]$webevent.data.MusicPlayerIP).Trim()
+            $port = ([string]$webevent.data.MusicPort).Trim()
+            if (-not $ip) { $ip = 'localhost' }
+            if (-not $port) { $port = '8880' }
+            $playerconfig = @{"MusicPlayerIP" = $ip; "MusicPort" = $port;}
             Set-PodeState -Name "PlayerConfig" -Value $playerconfig
             ConvertTo-Json $playerconfig | Out-File "./data/config.json"
         }
         Save-PodeState -Path './data/state.json'
     }
-    Write-PodeViewResponse -Path "setup" -Folder "music"
+    # Fill the form with the address in use now
+    $cfg = Get-WZMusicPlayerConfig
+    Write-PodeViewResponse -Path "setup" -Folder "music" -Data @{
+        MusicPlayerIP = [System.Net.WebUtility]::HtmlEncode($cfg.MusicPlayerIP)
+        MusicPort     = [System.Net.WebUtility]::HtmlEncode($cfg.MusicPort)
+    }
 }
 
 # Player routes. Whether the music module runs at all is set on the Modules page

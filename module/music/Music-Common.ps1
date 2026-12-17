@@ -22,17 +22,24 @@ $WZMusicSlots = @(
     [pscustomobject]@{ Key = 'Walkout';     Label = 'Walk Out' }
 )
 
-# Beefweb address as host:port, from ./data/config.json (written by /setup), else local mode.
-function Get-WZMusicPlayerAddress {
-    $ip = 'localhost'; $port = '8880'
+# Saved Beefweb address from ./data/config.json (written by /setup).
+# A missing or blank IP/port falls back to local mode, localhost:8880.
+function Get-WZMusicPlayerConfig {
+    $ip = 'localhost'; $port = '8880'; $saved = $false
     if (Test-Path './data/config.json') {
         try {
             $cfg = Get-Content './data/config.json' -Raw | ConvertFrom-Json
-            if ($cfg.MusicPlayerIP) { $ip = [string]$cfg.MusicPlayerIP }
-            if ($cfg.MusicPort)     { $port = [string]$cfg.MusicPort }
+            if (-not [string]::IsNullOrWhiteSpace($cfg.MusicPlayerIP)) { $ip = ([string]$cfg.MusicPlayerIP).Trim(); $saved = $true }
+            if (-not [string]::IsNullOrWhiteSpace($cfg.MusicPort))     { $port = ([string]$cfg.MusicPort).Trim() }
         } catch { Write-Host "Music: data/config.json could not be read, using localhost:8880" }
     }
-    return "${ip}:${port}"
+    return [pscustomobject]@{ MusicPlayerIP = $ip; MusicPort = $port; Saved = $saved }
+}
+
+# Beefweb address as host:port.
+function Get-WZMusicPlayerAddress {
+    $cfg = Get-WZMusicPlayerConfig
+    return "$($cfg.MusicPlayerIP):$($cfg.MusicPort)"
 }
 
 # Playlists Beefweb has right now: id, title, itemCount. Throws if Beefweb can't be reached.
