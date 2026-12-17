@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Server Logs' })
+    <script src="/js/system-logs.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Server Logs</h1>
+        <p>What the server and Pode have logged. Filter it, then download what you need to share.</p>
+    </div>
+    <p class="sys-msg" id="logMsg" role="status"></p>
+
+    <div class="card sys-section">
+        <div class="form log-filters">
+            <div>
+                <label for="logWhich">Log</label>
+                <select id="logWhich">
+                    <option value="all">All logs</option>
+                    <option value="server">Server messages</option>
+                    <option value="errors">Pode errors</option>
+                    <option value="requests">Web requests</option>
+                </select>
+            </div>
+            <div>
+                <label for="logLevel">Level</label>
+                <select id="logLevel">
+                    <option value="Debug">Everything</option>
+                    <option value="Info" selected>Info and above</option>
+                    <option value="Warning">Warnings and errors</option>
+                    <option value="Error">Errors only</option>
+                </select>
+            </div>
+            <div>
+                <label for="logHours">Period</label>
+                <select id="logHours">
+                    <option value="1">Last hour</option>
+                    <option value="6">Last 6 hours</option>
+                    <option value="24" selected>Last 24 hours</option>
+                    <option value="72">Last 3 days</option>
+                    <option value="168">Last 7 days</option>
+                    <option value="336">Last 14 days</option>
+                </select>
+            </div>
+            <div class="log-search">
+                <label for="logSearch">Search</label>
+                <input type="text" id="logSearch" placeholder="Text in the message, source or details" autocomplete="off">
+            </div>
+        </div>
+        <div class="toolbar sys-head log-actions">
+            <div class="toolbar">
+                <button type="button" class="btn btn-ghost" id="logRefresh">Refresh</button>
+                <label class="log-check"><input type="checkbox" id="logAuto"> Update every 5 s</label>
+            </div>
+            <div class="toolbar">
+                <span class="note" id="logCount"></span>
+                <a class="btn" id="logDownload" href="/api/system/logs/download" download>Download</a>
+            </div>
+        </div>
+        <div class="log-wrap">
+            <table class="data-table log-table">
+                <thead><tr><th>Time</th><th>Level</th><th>Source</th><th>Message</th></tr></thead>
+                <tbody id="logList"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="sys-grid">
+        <div class="card sys-section">
+            <div class="toolbar sys-head">
+                <h3>Web request logging</h3>
+            </div>
+            <p id="reqState" class="note">Loading...</p>
+            <div class="toolbar sys-actions">
+                <select id="reqMinutes" aria-label="How long to log every request">
+                    <option value="15">for 15 minutes</option>
+                    <option value="30" selected>for 30 minutes</option>
+                    <option value="60">for 1 hour</option>
+                    <option value="240">for 4 hours</option>
+                </select>
+                <button type="button" class="btn" id="reqOn">Log every request</button>
+                <button type="button" class="btn btn-ghost" id="reqOff" hidden>Stop now</button>
+            </div>
+            <p class="note">Requests that fail (status 400 or more) are always logged as server messages. Logging every request is for tracking down a problem with one page or display; it turns itself off.</p>
+        </div>
+
+        <div class="card sys-section">
+            <div class="toolbar sys-head">
+                <h3>Log files</h3>
+            </div>
+            <dl class="sys-kv">
+                <dt>Folder</dt><dd id="logFolder"></dd>
+                <dt>Kept for</dt><dd id="logKept"></dd>
+            </dl>
+            <table class="data-table">
+                <thead><tr><th>File</th><th>Size</th></tr></thead>
+                <tbody id="logFiles"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card sys-section" id="jrnCard">
+        <div class="toolbar sys-head">
+            <h3>Service journal (wz-server)</h3>
+            <div class="toolbar">
+                <select id="jrnLines" aria-label="Lines">
+                    <option value="200">Last 200 lines</option>
+                    <option value="1000" selected>Last 1000 lines</option>
+                    <option value="5000">Last 5000 lines</option>
+                </select>
+                <input type="text" id="jrnSearch" placeholder="Search" aria-label="Search the journal" autocomplete="off">
+                <button type="button" class="btn btn-ghost" id="jrnRefresh">Refresh</button>
+                <a class="btn" id="jrnDownload" href="/api/system/logs/journal?format=text" download hidden>Download</a>
+            </div>
+        </div>
+        <p class="note" id="jrnNote">Loading...</p>
+        <pre class="sys-out log-journal" id="jrnOut" hidden></pre>
+        <p class="note">Everything the server printed while running as the wz-server systemd service, including output from before a restart. Passwords and API keys are masked here and in downloads.</p>
+    </div>
+</main>
+</body>
+</html>

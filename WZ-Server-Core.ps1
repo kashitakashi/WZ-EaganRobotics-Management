@@ -1,4 +1,35 @@
 {
+    # Writes a message to the terminal and to ./log/server_<date>.log, where the Server Logs
+    # page (/system/logs) shows it. Defined here, not in WZ-Logging.ps1, because Pode makes
+    # functions from this file available in every route, timer and logging runspace.
+    #   Write-WZLog "Beefweb not reachable" -Level Warning -Source music
+    function Write-WZLog {
+        param(
+            [Parameter(Mandatory, Position = 0)] [AllowEmptyString()] [string] $Message,
+            [ValidateSet('Debug', 'Info', 'Warning', 'Error')] [string] $Level = 'Info',
+            [string] $Source = 'server',
+            [string] $Detail = '',
+            [ValidateSet('server', 'errors', 'requests')] [string] $Log = 'server',
+            [datetime] $Date = [datetime]::Now,
+            [switch] $NoTerminal
+        )
+        if (-not $NoTerminal) {
+            $label = if ($Source -and $Source -ne 'server') { "$($Source): $Message" } else { $Message }
+            Write-Host ('[{0:MM/dd/yy} {0:HH:mm:ss}] [{1}] {2}' -f $Date, $Level, $label)
+            if ($Detail) { Write-Host $Detail }
+        }
+        try {
+            $line = ([ordered]@{
+                t = $Date.ToString('yyyy-MM-ddTHH:mm:ss.fffzzz'); lvl = $Level; log = $Log
+                src = $Source; msg = $Message; detail = $Detail
+            } | ConvertTo-Json -Compress) + "`n"
+            $file = './log/{0}_{1:yyyy-MM-dd}.log' -f $Log, $Date
+            Enter-PodeLockable -Name 'WZLogLock' -Timeout 2000
+            try { [System.IO.File]::AppendAllText($file, $line) }
+            finally { Exit-PodeLockable -Name 'WZLogLock' }
+        } catch { }
+    }
+
     # attach to port 80 for http
     # data/server.json is read again here, not only in server.ps1, so a reload in place
     # (Restart on /system without start-server.ps1) uses what the Server Config page saved.
@@ -11,7 +42,10 @@
     Add-PodeEndpoint -Address $podeServer -Port 80 -Protocol Ws
 
     Set-PodeViewEngine -Type Pode
-    New-PodeLoggingMethod -Terminal | Enable-PodeErrorLogging
+    # Logging: Pode's error log, server messages (Write-WZLog below) and web requests go to
+    # ./log as JSON lines, shown on /system/logs. See WZ-Logging.ps1.
+    . ./WZ-Logging.ps1
+    Initialize-WZLogging
     Write-Debug "init Pode State and Lock Tables"
     #init the podestate and lock table
     Restore-PodeState -Path "./data/state.json"
@@ -39,7 +73,7 @@
     $wzModules = @(Get-WZModuleList)
 
     foreach ($wzMod in $wzModules | Where-Object { -not $_.Enabled }) {
-        Write-Host "Module '$($wzMod.Name)' disabled, skipping"
+        Write-WZLog "Module '$($wzMod.Name)' disabled, skipping" -Source 'modules'
     }
     $wzModules = @($wzModules | Where-Object Enabled)
     # Names of the modules that loaded, so other modules can check, e.g. the FMS client
@@ -53,7 +87,7 @@
         $wzMenuDir = Join-Path $wzMod.Path 'menu'
         if (Test-Path $wzMenuDir -PathType Container) {
             try { Add-PodeViewFolder -Name $wzMod.Name -Source $wzMenuDir }
-            catch { Write-Host "Module '$($wzMod.Name)': menu folder not added: $_" }
+            catch { Write-WZLog "Module '$($wzMod.Name)': menu folder not added: $_" -Level Warning -Source 'modules' }
         }
     }
     $wzMenuItems = @(Get-WZMenuItems $wzModules)
@@ -66,7 +100,7 @@
         if (Test-Path $wzFile) {
             Write-Debug "[$($wzMod.Name)] loading init.ps1"
             try { . $wzFile }
-            catch { Write-Host "Module '$($wzMod.Name)' init.ps1 failed: $_" }
+            catch { Write-WZLog "Module '$($wzMod.Name)' init.ps1 failed: $_" -Level Error -Source 'modules' -Detail $_.ScriptStackTrace }
         }
     }
 
@@ -76,15 +110,17 @@
         if (Test-Path $wzFile) {
             Write-Debug "[$($wzMod.Name)] loading routes.ps1"
             try { . $wzFile }
-            catch { Write-Host "Module '$($wzMod.Name)' routes.ps1 failed: $_" }
+            catch { Write-WZLog "Module '$($wzMod.Name)' routes.ps1 failed: $_" -Level Error -Source 'modules' -Detail $_.ScriptStackTrace }
         }
     }
+
+    Write-WZLog "Server starting on $($podeServer):80, Pode $((Get-Module Pode).Version), modules: $(@($wzModules.Name) -join ', ')" -Source 'server'
 
     $WSURL = "ws://" + $FMSAddress +":8080/match_play/websocket"
     if($serverSettings.FMSConnect){
         Write-Debug "Starting WebSocket"
         try {Connect-PodeWebSocket -Url $WSURL -Name "CA" -FilePath "./module/Game2026/routes/CAWebSocketClient.ps1"}
-        catch {Write-Host "Websocket to FMS Software failed check connection and reset server if FMS is up"}
+        catch {Write-WZLog "Websocket to FMS Software failed check connection and reset server if FMS is up: $($_.Exception.Message)" -Level Error -Source 'fms'}
     }else{write-debug "Setting for Websocket is disabled skipping WS connection"}
 
     Add-PodeRoute -Method get -Path "/" -ScriptBlock{Write-PodeViewResponse -Path "index"}

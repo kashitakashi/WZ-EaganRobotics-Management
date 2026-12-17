@@ -60,11 +60,11 @@ Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
 try {
     $wzMusicSlots = @(Resolve-WZMusicSlots -Playlists (Get-WZBeefwebPlaylists))
     foreach ($s in $wzMusicSlots | Where-Object { -not $_.Id }) {
-        Write-Host "Music: '$($s.Label)' has no Beefweb playlist, link one on http://$podeServer/setup"
+        Write-WZLog "'$($s.Label)' has no Beefweb playlist, link one on http://$podeServer/setup" -Level Warning -Source 'music'
     }
 }
 catch {
-    Write-Host "Music: Beefweb at $(Get-WZMusicPlayerAddress) not usable ($($_.Exception.Message)), check http://$podeServer/setup"
+    Write-WZLog "Beefweb at $(Get-WZMusicPlayerAddress) not usable ($($_.Exception.Message)), check http://$podeServer/setup" -Level Warning -Source 'music'
 }
 
 Add-PodeRoute -Method get -Path "/music" -FilePath "./module/music/front/music.ps1"

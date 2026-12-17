@@ -17,17 +17,17 @@
                     }
                     else {
                         $playerstatus = Invoke-restmethod -uri "http://$APIAddress/music/change-song" -Method Post -Body @{"Player" = "Startup" } | Out-Null
-                        out-TerminalLog -msg "Match Ready Switching to Startup music"
+                        Write-WZLog "Match Ready Switching to Startup music" -Source 'arena'
 
                     }
                 }
                 if (($psobject.data.MatchState -ge 1) -and ($psobject.data.MatchState -le 5) -and ($playerstatus.Player -ne "Gameon")) {
                     $playerstatus = Invoke-restmethod -uri "http://$APIAddress/music/change-song" -Method Post -Body @{ "Player" = "Gameon" } | Out-Null
-                    out-TerminalLog -msg "Match is live switching to Game On and Setting Flag for Match is running"
+                    Write-WZLog "Match is live switching to Game On and Setting Flag for Match is running" -Source 'arena'
                 }
                 if (($psobject.data.MatchState -eq 6) -and ($playerstatus.Player -ne "Inbetween" )) {
                     $playerstatus = Invoke-restmethod -uri "http://$APIAddress/music/change-song" -Method Post -Body @{ "Player" = "Inbetween" } | Out-Null
-                    out-TerminalLog -msg "Match is completed Switching to Inbetween music"
+                    Write-WZLog "Match is completed Switching to Inbetween music" -Source 'arena'
                 }
             }
         else {
@@ -35,7 +35,7 @@
                 if (($playerstatus.Player -eq "Startup") -or ($playerstatus.Player -eq "TeamIntro")) {
                 }
                 else {
-                    out-TerminalLog -msg "(Automation Disabled) Match is Ready"
+                    Write-WZLog "(Automation Disabled) Match is Ready" -Source 'arena'
                     $arenareadyFlag = $true
 
                 }
@@ -43,10 +43,10 @@
             if (($psobject.data.MatchState -ge 1) -and ($psobject.data.MatchState -le 5) -and ($gameonFlag -eq $false)) {
                 $arenareadyFlag = $false
                 $gameonFlag = $true
-                out-TerminalLog -msg "(Automation Disabled) Match is live"
+                Write-WZLog "(Automation Disabled) Match is live" -Source 'arena'
             }
             if (($psobject.data.MatchState -eq 6) -and ($PostgameFlag -eq $false )) {
-                out-TerminalLog -msg "(Automation Disabled) Match is completed"
+                Write-WZLog "(Automation Disabled) Match is completed" -Source 'arena'
                 $gameonFlag = $false
                 $PostgameFlag = $True
             }

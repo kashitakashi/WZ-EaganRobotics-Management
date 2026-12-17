@@ -261,5 +261,5 @@
             
 
     }
-    Write-PodeHost "forced update completed"
+    Write-WZLog "forced update completed" -Source 'stacklight'
 }

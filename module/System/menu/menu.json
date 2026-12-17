@@ -5,6 +5,8 @@
         { "section": "System", "order": 95, "label": "Server Config", "href": "/system/config", "tile": "tool",
           "description": "View and edit the server settings in data/server.json" },
         { "section": "System", "order": 90, "label": "Modules", "href": "/system/modules", "tile": "tool",
-          "description": "Turn server modules on or off" }
+          "description": "Turn server modules on or off" },
+        { "section": "System", "order": 85, "label": "Server Logs", "href": "/system/logs", "tile": "tool",
+          "description": "View, search and download the server's logs" }
     ]
 }
