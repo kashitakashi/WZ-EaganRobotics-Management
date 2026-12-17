@@ -1,9 +1,13 @@
 # System module routes - loaded automatically by WZ-Server-Core.ps1
 #
 #   Page : /system                      server admin page
+#          /system/config               view and edit data/server.json
 #          /system/modules              turn modules on or off (takes effect after a restart)
 #          /system/logs                 server logs: view, filter, download, systemd journal
 #   API  : GET  /api/system/info        process id, uptime, versions, restart mode
+#          GET  /api/system/config      data/server.json (secrets masked), field help, restart needed
+#          POST /api/system/config      { confirm: "config", text, check }  check, back up and save it
+#          GET  /api/system/config/backup ?name=  one backup from data/config-backups (secrets masked)
 #          GET  /api/system/git/status  branch, commit, upstream, ahead/behind, changes, branches
 #          GET  /api/system/git/log     last 20 commits
 #          POST /api/system/git/fetch   git fetch --all --prune
@@ -44,15 +48,23 @@ $SysModulesCode = Get-Content -Path './WZ-Modules.ps1' -Raw
 # Log reading and masking rules (shared with the logging set up in WZ-Server-Core.ps1).
 $SysLoggingCode = Get-Content -Path './WZ-Logging.ps1' -Raw
 $SysLoadedModules = @($wzModules | ForEach-Object { $_.Name })
+# Server Config page rules, and data/server.json as it was when this start read it, to tell
+# which saved settings still wait for a restart.
+$SysConfigCode = Get-Content -Path './module/System/System-Config.ps1' -Raw
+$SysConfigAtStart = if (Test-Path './data/server.json') { Get-Content -Path './data/server.json' -Raw } else { '' }
 # New on every start, including a reload in place (same PID), so pages can tell the restart finished.
 $SysBootId = [guid]::NewGuid().ToString()
 
 Add-PodeRoute -Method Get -Path '/system' -ScriptBlock { Write-PodeViewResponse -Path 'index' -Folder 'System' }
+Add-PodeRoute -Method Get -Path '/system/config' -ScriptBlock { Write-PodeViewResponse -Path 'config' -Folder 'System' }
 Add-PodeRoute -Method Get -Path '/system/modules' -ScriptBlock { Write-PodeViewResponse -Path 'modules' -Folder 'System' }
 Add-PodeRoute -Method Get -Path '/system/logs' -ScriptBlock { Write-PodeViewResponse -Path 'logs' -Folder 'System' }
 
 Add-PodeRouteGroup -Path '/api/system' -Routes {
     Add-PodeRoute -Method Get  -Path '/info'       -FilePath './module/System/api/info.ps1'
+    Add-PodeRoute -Method Get  -Path '/config'        -FilePath './module/System/api/config-get.ps1'
+    Add-PodeRoute -Method Post -Path '/config'        -FilePath './module/System/api/config-save.ps1'
+    Add-PodeRoute -Method Get  -Path '/config/backup' -FilePath './module/System/api/config-backup.ps1'
     Add-PodeRoute -Method Get  -Path '/git/status' -FilePath './module/System/api/git-status.ps1'
     Add-PodeRoute -Method Get  -Path '/git/log'    -FilePath './module/System/api/git-log.ps1'
     Add-PodeRoute -Method Post -Path '/git/fetch'  -FilePath './module/System/api/git-fetch.ps1'
