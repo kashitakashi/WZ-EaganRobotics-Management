@@ -38,7 +38,7 @@ function Get-WZMusicPlayerConfig {
             if ($null -ne $cfg.BeefwebAuth) { $auth = [bool]$cfg.BeefwebAuth }
             if ($cfg.BeefwebUser)           { $user = [string]$cfg.BeefwebUser }
             if ($cfg.BeefwebPassword)       { $pass = [string]$cfg.BeefwebPassword }
-        } catch { Write-Host "Music: data/config.json could not be read, using localhost:8880" }
+        } catch { Write-WZLog "data/config.json could not be read, using localhost:8880" -Level Warning -Source 'music' }
     }
     return [pscustomobject]@{
         MusicPlayerIP = $ip; MusicPort = $port; Saved = $saved
@@ -107,7 +107,7 @@ function Get-WZMusicPlaylistMap {
                     $map[$p.Name] = @{ id = [string]$p.Value.id; title = [string]$p.Value.title }
                 }
             }
-        } catch { Write-Host "Music: data/musicplaylists.json could not be read, ignoring it: $_" }
+        } catch { Write-WZLog "data/musicplaylists.json could not be read, ignoring it: $_" -Level Warning -Source 'music' }
     }
     return $map
 }

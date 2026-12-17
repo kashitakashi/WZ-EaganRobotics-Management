@@ -395,7 +395,7 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "3") {
                         if ($musicOn) {
                             try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Gameon"} | Out-Null}
-                            catch {Write-Host "Music change to Gameon failed: $($_.Exception.Message)"}
+                            catch {Write-WZLog "Music change to Gameon failed: $($_.Exception.Message)" -Level Warning -Source 'fms'}
                         }
 
                         $newstate = "AutoPeriod"
@@ -410,7 +410,7 @@
                     }elseif ($WSJSONPacket.data.MatchState -eq  "6") {
                         if ($musicOn) {
                             try {Invoke-RestMethod -uri "http://$selfHost/music/change-song" -Method Post -Body @{"player"="Inbetween"} | Out-Null}
-                            catch {Write-Host "Music change to Inbetween failed: $($_.Exception.Message)"}
+                            catch {Write-WZLog "Music change to Inbetween failed: $($_.Exception.Message)" -Level Warning -Source 'fms'}
                         }
 
                         $newstate = "PostMatch"

@@ -25,28 +25,28 @@
             }
             if ($WebEvent.Parameters['team'] -match "red"){
                 if ($mode -match "auto") {
-                    Write-Host "auto red, point updated"
+                    Write-WZLog "auto red, point updated" -Source 'scoring'
                     $pointState.RedAuto += $WebEvent.Parameters['score']
                 }elseif($mode -match "tele") {
                     if ( ((($gametiming.autoend ) -le $time.data.MatchTimeSec )-and (($gametiming.transtionshiftend + $gametiming.pause) -gt $time.data.MatchTimeSec))) {
                         $pointState.Redtele += $WebEvent.Parameters['score']
                         
-                    Write-Host "Valid Tele red, point updated"
+                    Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift1 -match "red") -and ((($gametiming.transtionshiftend + $gametiming.Pause) -le $time.data.MatchTimeSec )-and (($gametiming.endshift1 + $gametiming.pause) -gt $time.data.MatchTimeSec))) {
                         $pointState.Redtele += $WebEvent.Parameters['score']
                         
-                    Write-Host "Valid Tele red, point updated"
+                    Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift2 -match "red") -and ((($gametiming.endshift1 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift2 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.Redtele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele red, point updated"
+                        Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift3 -match "red") -and ((($gametiming.endshift2 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift3 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.Redtele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele red, point updated"
+                        Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift4 -match "red") -and ((($gametiming.endshift3 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift4 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.Redtele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele red, point updated"
+                        Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }else{
-                        Write-Host "invalid Tele red, point not updated"
+                        Write-WZLog "invalid Tele red, point not updated" -Source 'scoring'
                     }    
                 }elseif($mode -match "end") {
                     $pointState.redend += $WebEvent.Parameters['score']
@@ -56,26 +56,26 @@
             }elseif ($WebEvent.Parameters['team'] -match "blue") {
                 if ($mode -match "auto") {
                     $pointState.BlueAuto += $WebEvent.Parameters['score']
-                    Write-Host "auto blue, point updated"
+                    Write-WZLog "auto blue, point updated" -Source 'scoring'
                 }elseif($mode -match "tele") {
                      if ( ((($gametiming.autoend ) -le $time.data.MatchTimeSec )-and (($gametiming.transtionshiftend + $gametiming.pause) -gt $time.data.MatchTimeSec))) {
                         $pointState.BlueTele += $WebEvent.Parameters['score']
                         
-                    Write-Host "Valid Tele red, point updated"
+                    Write-WZLog "Valid Tele red, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift1 -match "blue") -and ((($gametiming.transtionshiftend + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift1 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.BlueTele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele Blue, point updated"
+                        Write-WZLog "Valid Tele Blue, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift2 -match "blue") -and ((($gametiming.endshift1 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift2 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.BlueTele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele Blue, point updated"
+                        Write-WZLog "Valid Tele Blue, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift3 -match "blue") -and ((($gametiming.endshift2 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift3 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.BlueTele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele Blue, point updated"
+                        Write-WZLog "Valid Tele Blue, point updated" -Source 'scoring'
                     }elseif (($shifttiming.shift4 -match "blue") -and ((($gametiming.endshift3 + $gametiming.Pause) -le $time.data.MatchTimeSec ))-and (($gametiming.endshift4 + $gametiming.pause) -gt $time.data.MatchTimeSec)) {
                         $pointState.BlueTele += $WebEvent.Parameters['score']
-                        Write-Host "Valid Tele Blue, point updated"
+                        Write-WZLog "Valid Tele Blue, point updated" -Source 'scoring'
                     }else{
-                        Write-Host "invalid Tele Blue, point not updated"
+                        Write-WZLog "invalid Tele Blue, point not updated" -Source 'scoring'
                     }        
                 }elseif($mode -match "end") {
                     $pointState.BlueEnd += $WebEvent.Parameters['score']

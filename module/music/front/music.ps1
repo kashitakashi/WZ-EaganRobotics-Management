@@ -9,6 +9,6 @@
             $items = $playlist.playlistItems.items
         }
     }
-    catch { Write-Host "Music: crowd rally list not loaded: $($_.Exception.Message)" }
+    catch { Write-WZLog "crowd rally list not loaded: $($_.Exception.Message)" -Level Warning -Source 'music' }
     Write-PodeViewResponse -Path "MusicControl" -Folder "music" -Data @{"payload" = $items;}
 }
