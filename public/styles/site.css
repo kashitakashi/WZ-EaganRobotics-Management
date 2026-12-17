@@ -535,3 +535,14 @@ input[type="range"] { width: 100%; }
   .mod-table td { display: block; border: 0; padding: 0; }
   .mod-table td.mod-desc { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; }
 }
+
+/* Music Player Setup: playlist links (module/music/menu/setup.pode) */
+.music-map select { width: 100%; }
+@media (max-width: 900px) {
+  .music-map thead { display: none; }
+  .music-map tr { display: grid; grid-template-columns: 1fr; gap: .35rem; padding: .7rem 0; border-bottom: 1px solid var(--border); }
+  .music-map td { display: block; border: 0; padding: 0; }
+  .music-map td.pl-slot { font-weight: 600; }
+  .music-map td.pl-now { color: var(--muted); font-size: .9rem; }
+  .music-map td.pl-now.sys-warn { color: #fbbf24; }
+}

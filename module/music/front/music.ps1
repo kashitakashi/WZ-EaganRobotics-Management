@@ -1,7 +1,14 @@
 {
-    $playlistIDs = $using:PlayerIndex
-    $rallyid = $playlistIDs.CrowdRally
-    $apiIPPort = $using:MusicPlayerIP
-    $playlist =Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$rallyid/items/0%3A100?columns=%25title%25,%25artist%25,%25album%2"
-    Write-PodeViewResponse -Path "MusicControl" -Folder "music" -Data @{"payload" = $playlist.playlistItems.items;}
+    . ./module/music/Music-Common.ps1
+    $apiIPPort = Get-WZMusicPlayerAddress
+    $items = @()
+    try {
+        $rallyid = (Get-WZMusicPlaylistIds -Address $apiIPPort).CrowdRally
+        if ($rallyid) {
+            $playlist = Invoke-RestMethod -Uri "http://$apiIPPort/api/playlists/$rallyid/items/0%3A100?columns=%25title%25,%25artist%25,%25album%25"
+            $items = $playlist.playlistItems.items
+        }
+    }
+    catch { Write-Host "Music: crowd rally list not loaded: $($_.Exception.Message)" }
+    Write-PodeViewResponse -Path "MusicControl" -Folder "music" -Data @{"payload" = $items;}
 }

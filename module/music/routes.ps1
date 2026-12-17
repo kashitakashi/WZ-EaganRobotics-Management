@@ -8,6 +8,7 @@ Add-PodeRouteGroup -Path '/api' -Routes {
             Write-PodeJsonResponse -Value $payload
         }
     }
+    Add-PodeRoute -Method Get,Post -Path "/music/playlists" -FilePath "./module/music/api/music-playlists.ps1"
     Add-PodeRoute -Method get -Path "/Music/automation" -ScriptBlock {
         Lock-PodeObject -Name "PlayerAutomationLock" -CheckGlobal -ScriptBlock{
             $payload = Get-PodeState -Name "AutomationStatus"
@@ -31,36 +32,20 @@ Add-PodeRoute -Method Post,get -Path '/setup' -ScriptBlock {
 
 # Player routes. Whether the music module runs at all is set on the Modules page
 # (data/modules.json), so there is no separate switch in data/server.json.
-# Beefweb playlists are found by their exact titles:
-# WalkIn, Gamestartup, CrowdRally, Inbetween, Walkout, TeamIntro, GameOn
-if (Test-Path -Path "./data/config.json") {
-    $playerconfig = Get-Content -Path "./data/config.json" -ErrorAction SilentlyContinue | ConvertFrom-Json
-    $MPIP = $playerconfig.MusicPlayerIP
-    $musicPort = $playerconfig.MusicPort
-    $MusicPlayerIP= $MPIP+":"+$musicPort
-}
-else {
-    #assume players is in local mode
-    $MPIP = "localhost"
-    $musicPort = "8880"
-    $MusicPlayerIP= $MPIP+":"+$musicPort
-}
+# Which Beefweb playlist each music slot plays is linked on the Player Setup page and
+# saved in data/musicplaylists.json (see Music-Common.ps1). Playlists are looked up
+# from Beefweb on every change, so nothing here needs Beefweb to be up at startup.
+. ./module/music/Music-Common.ps1
 try {
-    $playlistIDs =Invoke-RestMethod -Uri "http://$MusicPlayerIP/api/playlists"
-    Write-podehost "got Playlist"
+    $wzMusicSlots = @(Resolve-WZMusicSlots -Playlists (Get-WZBeefwebPlaylists))
+    foreach ($s in $wzMusicSlots | Where-Object { -not $_.Id }) {
+        Write-Host "Music: '$($s.Label)' has no Beefweb playlist, link one on http://$podeServer/setup"
+    }
 }
 catch {
-    Write-Podehost "Error with playlist capture navigate to http://$podeserver/setup to setup player"
-}
-$PlayerIndex = @{}
-foreach ($player in $playlistIDs.playlists){
-    $PlayerIndex.Add($player.title,$player.id)
-}
-Lock-PodeObject -Name "playlistlock" -ScriptBlock {
-    Set-PodeState -Name "PlaylistConfig" -Value $PlayerIndex
+    Write-Host "Music: Beefweb not reachable at $(Get-WZMusicPlayerAddress), check http://$podeServer/setup"
 }
 
-Write-podehost "indexed Playlist"
 Add-PodeRoute -Method get -Path "/music" -FilePath "./module/music/front/music.ps1"
 Add-PodeRouteGroup -Path "/music" -Routes {
     Add-PodeRoute -Method Post -Path '/change-song' -FilePath "./module/music/api/music-changeSong.ps1"
