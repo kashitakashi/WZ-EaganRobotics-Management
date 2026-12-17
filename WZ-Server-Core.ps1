@@ -23,30 +23,32 @@
     #   module.json (optional) - { "enabled": true, "order": 100 }
     # All inits run before any routes, so routes can use another module's state.
     # Modules load by "order" (low first, default 100), then by folder name.
-    # To skip a module without deleting it, set "enabled": false in its module.json
-    # or list it in "disabledModules" in ./data/server.json.
+    # To skip a module without deleting it, set "enabled": false in its module.json,
+    # list it in "disabledModules" in ./data/server.json, or turn it off on the
+    # Modules page (/system/modules), which writes ./data/modules.json.
+    # The rules live in WZ-Modules.ps1, shared with the Modules page.
     # ------------------------------------------------------------------
-    $wzDisabled = @($serverSettings.disabledModules)
-    $wzModules = Get-ChildItem -Path "./module" -Directory | ForEach-Object {
-        $wzDir = $_
-        $wzEnabled = $true
-        $wzOrder = 100
-        $wzCfgPath = Join-Path $wzDir.FullName 'module.json'
-        if (Test-Path $wzCfgPath) {
-            try {
-                $wzCfg = Get-Content $wzCfgPath -Raw | ConvertFrom-Json
-                if ($null -ne $wzCfg.enabled) { $wzEnabled = [bool]$wzCfg.enabled }
-                if ($null -ne $wzCfg.order)   { $wzOrder   = [int]$wzCfg.order }
-            } catch { Write-Host "Module '$($wzDir.Name)': bad module.json, using defaults" }
-        }
-        if ($wzDisabled -contains $wzDir.Name) { $wzEnabled = $false }
-        [pscustomobject]@{ Name = $wzDir.Name; Path = $wzDir.FullName; Enabled = $wzEnabled; Order = $wzOrder }
-    } | Sort-Object Order, Name
+    . ./WZ-Modules.ps1
+    $wzModules = @(Get-WZModuleList)
 
     foreach ($wzMod in $wzModules | Where-Object { -not $_.Enabled }) {
         Write-Host "Module '$($wzMod.Name)' disabled, skipping"
     }
     $wzModules = @($wzModules | Where-Object Enabled)
+
+    # Each loaded module's menu/ folder holds its pages (Pode view folder named after the
+    # module) and menu.json, its links in the top menu and on the home page. The menu is
+    # built once here, so a module that is off has no pages and no links.
+    foreach ($wzMod in $wzModules) {
+        $wzMenuDir = Join-Path $wzMod.Path 'menu'
+        if (Test-Path $wzMenuDir -PathType Container) {
+            try { Add-PodeViewFolder -Name $wzMod.Name -Source $wzMenuDir }
+            catch { Write-Host "Module '$($wzMod.Name)': menu folder not added: $_" }
+        }
+    }
+    $wzMenuItems = @(Get-WZMenuItems $wzModules)
+    Set-PodeState -Name 'WZNavHtml' -Value (ConvertTo-WZNavHtml $wzMenuItems) | Out-Null
+    Set-PodeState -Name 'WZHomeHtml' -Value (ConvertTo-WZHomeHtml $wzMenuItems) | Out-Null
 
     # Pass 1: state and lock tables
     foreach ($wzMod in $wzModules) {

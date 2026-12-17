@@ -1,0 +1,24 @@
+{
+    "items": [
+        { "section": "Match",    "order": 10, "label": "Scorekeeper", "href": "/arena/scorekeeper", "requires": ["Game2026"],
+          "description": "Tower levels, fouls and live score matrix" },
+        { "section": "Match",    "order": 20, "label": "Announcer", "href": "/arena/Announcer", "requires": ["Game2026"],
+          "description": "Read-only live score breakdown" },
+        { "section": "Match",    "order": 30, "label": "Test Arena", "href": "/arena/Test", "requires": ["Game2026"],
+          "description": "Test mode, manual points and match sounds" },
+        { "section": "Field",    "order": 10, "label": "Stack Lights", "href": "/arena/stack", "requires": ["Game2026"],
+          "description": "Drive each stack light on, blink or off" },
+        { "section": "Field",    "order": 30, "label": "Rules", "homeLabel": "Rule Maker", "href": "/arena/rules",
+          "description": "Add a rule to the foul list" },
+        { "section": "Audio",    "order": 20, "label": "Game Audio", "homeLabel": "Game Audio Playback", "href": "/arena/Audiance/AudioPlayback",
+          "description": "Open on the sound machine to play match sounds" },
+        { "section": "Displays", "order": 10, "label": "Overlay", "homeLabel": "Audience Overlay", "href": "/arena/Audiance/game", "newTab": true, "tile": "display",
+          "description": "Green-screen score bug for the stream" },
+        { "section": "Displays", "order": 20, "label": "Fullscreen", "homeLabel": "Fullscreen Display", "href": "/arena/final", "newTab": true, "tile": "display", "requires": ["Game2026"],
+          "description": "Audience score screen with hub shift arrows" },
+        { "section": "System",   "order": 30, "label": "WS Test", "homeLabel": "WebSocket Test", "href": "/arena/wstest", "tile": "tool",
+          "description": "Broadcast a test message to connected clients" },
+        { "section": "System",   "order": 40, "label": "Logs", "href": "/arena/log", "tile": "tool",
+          "description": "Browse server log files" }
+    ]
+}

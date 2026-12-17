@@ -3,48 +3,10 @@
     <button type="button" class="menu-toggle" id="siteMenuToggle" aria-expanded="false" aria-controls="siteMenu">&#9776; Menu</button>
     <div class="site-menu" id="siteMenu">
         <a class="menu-home" href="/">Home</a>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Match</button>
-            <div class="menu-panel">
-                <a href="/arena/scorekeeper">Scorekeeper</a>
-                <a href="/arena/Announcer">Announcer</a>
-                <a href="/arena/Test">Test Arena</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Field</button>
-            <div class="menu-panel">
-                <a href="/arena/stack">Stack Lights</a>
-                <a href="/api/arena/Stack/config">Stack Setup</a>
-                <a href="/arena/rules">Rules</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Audio</button>
-            <div class="menu-panel">
-                <a href="/music">Music</a>
-                <a href="/arena/Audiance/AudioPlayback">Game Audio</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">Displays</button>
-            <div class="menu-panel">
-                <a href="/arena/Audiance/game" target="_blank">Overlay</a>
-                <a href="/arena/final" target="_blank">Fullscreen</a>
-                <a href="/#stations">Stations</a>
-                <a href="/kiosk">Kiosks</a>
-            </div>
-        </div>
-        <div class="menu-group">
-            <button type="button" class="menu-label" aria-expanded="false">System</button>
-            <div class="menu-panel">
-                <a href="/setup">Player Setup</a>
-                <a href="/nexus">Nexus</a>
-                <a href="/arena/wstest">WS Test</a>
-                <a href="/arena/log">Logs</a>
-                <a href="/system">Server Admin</a>
-            </div>
-        </div>
+$(
+    # Built at startup from module/<name>/menu/menu.json of each loaded module (WZ-Modules.ps1).
+    Get-PodeState -Name 'WZNavHtml'
+)
     </div>
 </nav>
 <script>

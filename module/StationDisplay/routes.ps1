@@ -27,7 +27,7 @@ Add-PodeRoute -Method Get -Path '/arena/station/:pos' -ScriptBlock {
     $slot     = $pos.Substring(1)
     $label    = if ($pos.StartsWith('R')) { "Red $slot" } else { "Blue $slot" }
 
-    Write-PodeViewResponse -Path 'arena/StationDisplay' -Data @{
+    Write-PodeViewResponse -Path 'StationDisplay' -Folder 'StationDisplay' -Data @{
         pos      = $pos
         alliance = $alliance
         slot     = $slot

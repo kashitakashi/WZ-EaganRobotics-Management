@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Modules' })
+    <script src="/js/system-modules.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Modules</h1>
+        <p>Turn server modules on or off. A change takes effect when the server restarts.</p>
+    </div>
+    <p class="sys-msg" id="modMsg" role="status"></p>
+
+    <div class="card sys-section mod-restart" id="modRestartCard" hidden>
+        <div class="toolbar sys-head">
+            <p class="sys-warn" id="modRestartText">Restart the server to apply your changes.</p>
+            <button type="button" class="btn" id="modRestart">Restart server</button>
+        </div>
+    </div>
+
+    <div class="card sys-section">
+        <div class="toolbar sys-head">
+            <h3>Installed modules</h3>
+            <button type="button" class="btn btn-ghost" id="modRefresh">Refresh</button>
+        </div>
+        <table class="data-table mod-table">
+            <thead><tr><th>Module</th><th>Description</th><th>Now</th><th>On at next start</th></tr></thead>
+            <tbody id="modList"><tr><td colspan="4" class="note">Loading...</td></tr></tbody>
+        </table>
+        <p class="note">Choices are saved on this server in data/modules.json, so a git pull or a branch switch keeps them. System cannot be turned off here, because it runs this page. GameTemplate is a starting point for next season and should stay off while Game2026 is on.</p>
+    </div>
+
+    <dialog class="sys-dialog" id="modConfirm">
+        <form method="dialog">
+            <h3>Restart the server?</h3>
+            <p>Every page loses its connection for a few seconds, and the FMS link reconnects. Do not do this during a match.</p>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="submit" class="btn btn-ghost" value="cancel">Cancel</button>
+                <button type="submit" class="btn btn-danger" value="ok" id="modConfirmOk">Restart</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

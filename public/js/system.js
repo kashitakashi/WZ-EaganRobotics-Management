@@ -301,17 +301,16 @@
     }
 
     // After a restart: wait for the server to go away (process restart) and come back.
-    function waitForServer(oldPid, mode) {
+    // Back up once /info answers with a new boot id: a full restart and a reload in place both make one.
+    function waitForServer(oldBoot) {
         var started = Date.now();
-        var wentDown = false;
         function poll() {
             api('GET', '/api/system/info').then(function (i) {
-                var back = i.success && (mode === 'reload' ? (wentDown || Date.now() - started > 3000) : i.pid !== oldPid);
-                if (!i.success) { wentDown = true; }
+                var back = i.success && i.bootId !== oldBoot;
                 if (back) {
-                    say('Server is back up', false);
-                    setBusy(false);
-                    refreshAll();
+                    // Reload so the menu, page and scripts come from the restarted server.
+                    say('Server is back up, reloading the page...', false);
+                    window.location.reload();
                 } else if (Date.now() - started > 90000) {
                     say('The server has not come back after 90 s. Check the server console.', true);
                     setBusy(false);
@@ -377,7 +376,7 @@
                         return;
                     }
                     say((r.message || 'Restarting') + '...', false);
-                    waitForServer(before.pid, r.mode || 'process');
+                    waitForServer(before.bootId);
                 });
             });
         });
@@ -422,7 +421,7 @@
                     }
                     say((r.message || 'Service installed') + (r.handover ? '..' : ''), false);
                     if (r.handover) {
-                        waitForServer(before.pid, 'process');
+                        waitForServer(before.bootId);
                     } else {
                         setBusy(false);
                         refreshAll();

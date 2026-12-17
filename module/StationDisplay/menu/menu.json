@@ -1,0 +1,11 @@
+{
+    "items": [
+        { "section": "Displays", "order": 25, "label": "Stations", "href": "/#stations", "home": false },
+        { "section": "Station signs", "order": 1, "label": "Red 1",  "href": "/arena/station/R1", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station R1" },
+        { "section": "Station signs", "order": 2, "label": "Red 2",  "href": "/arena/station/R2", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station R2" },
+        { "section": "Station signs", "order": 3, "label": "Red 3",  "href": "/arena/station/R3", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station R3" },
+        { "section": "Station signs", "order": 4, "label": "Blue 1", "href": "/arena/station/B1", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station B1" },
+        { "section": "Station signs", "order": 5, "label": "Blue 2", "href": "/arena/station/B2", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station B2" },
+        { "section": "Station signs", "order": 6, "label": "Blue 3", "href": "/arena/station/B3", "newTab": true, "tile": "display", "nav": false, "description": "Team number sign for station B3" }
+    ]
+}

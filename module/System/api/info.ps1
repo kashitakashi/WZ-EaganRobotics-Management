@@ -6,6 +6,7 @@
     Write-PodeJsonResponse -Value @{
         success     = $true
         pid         = $PID
+        bootId      = $using:SysBootId
         started     = $proc.StartTime.ToString('o')
         uptimeSec   = [int]((Get-Date) - $proc.StartTime).TotalSeconds
         host        = [System.Environment]::MachineName

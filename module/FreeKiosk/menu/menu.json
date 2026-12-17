@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Displays", "order": 30, "label": "Kiosks", "href": "/kiosk", "tile": "tool",
+          "description": "FreeKiosk tablets: change URL, reload, screen and volume" }
+    ]
+}

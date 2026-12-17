@@ -77,4 +77,4 @@ Under the service, Restart and Shut down work the same as with `start-server.ps1
 - `routes.ps1` reads `System-Common.ps1` once at startup and passes it to each route with
   `$using:SysCommonCode`, so the routes keep working after a pull or switch changes the files
   on disk.
-- `api/*.ps1` one file per route. Page script: `public/js/system.js`, view: `views/system/index.pode`.
+- `api/*.ps1` one file per route. Page script: `public/js/system.js`, views: `menu/index.pode` and `menu/modules.pode`, menu links: `menu/menu.json`.

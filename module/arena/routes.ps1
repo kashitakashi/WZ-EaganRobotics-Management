@@ -2,18 +2,18 @@
 
 # Pages
 Add-PodeRouteGroup -Path "/arena" -Routes {
-    Add-PodeRoute -Method Get -Path "/scorekeeper" -ScriptBlock {Write-PodeViewResponse -Path "arena/Scorekeeper"}
-    Add-PodeRoute -Method Get -Path "/Announcer" -ScriptBlock {Write-PodeViewResponse -Path "arena/AnnouncerDisplay"}
-    Add-PodeRoute -method get -Path "/points" -ScriptBlock{Write-PodeViewResponse -Path "arena/ScoreDashboard"}
-    Add-PodeRoute -method get -Path "/final" -ScriptBlock{Write-PodeViewResponse -Path "arena/FullscreenDisplay"}
-    add-poderoute -Method Get -Path "/Test" -ScriptBlock {Write-PodeViewResponse -Path "arena/testArena"}
+    Add-PodeRoute -Method Get -Path "/scorekeeper" -ScriptBlock {Write-PodeViewResponse -Path "Scorekeeper" -Folder "arena"}
+    Add-PodeRoute -Method Get -Path "/Announcer" -ScriptBlock {Write-PodeViewResponse -Path "AnnouncerDisplay" -Folder "arena"}
+    Add-PodeRoute -method get -Path "/points" -ScriptBlock{Write-PodeViewResponse -Path "ScoreDashboard" -Folder "arena"}
+    Add-PodeRoute -method get -Path "/final" -ScriptBlock{Write-PodeViewResponse -Path "FullscreenDisplay" -Folder "arena"}
+    add-poderoute -Method Get -Path "/Test" -ScriptBlock {Write-PodeViewResponse -Path "testArena" -Folder "arena"}
     Add-PodeRouteGroup -Path "/Audiance" -Routes {
-        Add-PodeRoute -Path "/game" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "arena/AudianceGameBug"}
-        Add-PodeRoute -Path "/AudioPlayback" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "arena/soundplayer"}
+        Add-PodeRoute -Path "/game" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "AudianceGameBug" -Folder "arena"}
+        Add-PodeRoute -Path "/AudioPlayback" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "soundplayer" -Folder "arena"}
     }
-    Add-PodeRoute -Method get -Path "/stack" -ScriptBlock {Write-PodeViewResponse -Path "arena/stacklightTest"}
-    Add-PodeRoute -Method get -Path "/rules" -ScriptBlock {Write-PodeViewResponse -Path "arena/ruleMaker"}
-    Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "arena/WSTestCode"}
+    Add-PodeRoute -Method get -Path "/stack" -ScriptBlock {Write-PodeViewResponse -Path "stacklightTest" -Folder "arena"}
+    Add-PodeRoute -Method get -Path "/rules" -ScriptBlock {Write-PodeViewResponse -Path "ruleMaker" -Folder "arena"}
+    Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "WSTestCode" -Folder "arena"}
 
     Add-PodeRoute -Method get -Path "/log" -scriptblock {Write-PodeDirectoryResponse -Path "./log"}
     add-podeRoute -method get -Path "/log/:filename" -ScriptBlock{#need to debug on why this errors out

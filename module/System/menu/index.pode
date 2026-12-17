@@ -64,7 +64,7 @@ $(Use-PodePartialView -Path 'shared/nav')
                 <button type="button" class="btn" id="sysRestart">Restart server</button>
                 <button type="button" class="btn btn-danger" id="sysShutdown">Shut down server</button>
             </div>
-            <p class="note">Both save the server state first. After a shut down, the server has to be started again at its console.</p>
+            <p class="note">Both save the server state first. After a shut down, the server has to be started again at its console. To turn modules on or off, use <a href="/system/modules">Modules</a>.</p>
         </div>
     </div>
 

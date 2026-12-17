@@ -16,7 +16,7 @@
             $StackConfigData = Get-Content "./data/Stacklightconfig.json" | Convertfrom-Json
         }
         $phonehomeip =  Get-Content ./data/StacklightList.txt
-        Write-PodeViewResponse -Path "arena/StackSetup"  -Data @{"BlueSCC" = $StackConfigData.BlueSCC;"RedSCC" = $StackConfigData.RedSCC; "MiddleStack" = $StackConfigData.MiddleStack;"BlueSCCPort" = $StackConfigData.BlueSCCPort;"RedSCCPort" = $StackConfigData.RedSCCPort; "MiddleStackPort" = $StackConfigData.MiddleStackPort;"IPList"=$phonehomeip;}  
+        Write-PodeViewResponse -Path "StackSetup" -Folder "Stacklight"  -Data @{"BlueSCC" = $StackConfigData.BlueSCC;"RedSCC" = $StackConfigData.RedSCC; "MiddleStack" = $StackConfigData.MiddleStack;"BlueSCCPort" = $StackConfigData.BlueSCCPort;"RedSCCPort" = $StackConfigData.RedSCCPort; "MiddleStackPort" = $StackConfigData.MiddleStackPort;"IPList"=$phonehomeip;}  
         }
 
    
