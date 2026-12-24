@@ -124,7 +124,49 @@
     }else{write-debug "Setting for Websocket is disabled skipping WS connection"}
 
     Add-PodeRoute -Method get -Path "/" -ScriptBlock{Write-PodeViewResponse -Path "index"}
-    Add-PodeRoute -Method get -Path "/nexus" -ScriptBlock {Write-PodeViewResponse -Path "Nexusconfig"}
+    # Nexus settings page. Saves data/Nexus.json in the shape "WZNexus Link.ps1" reads.
+    Add-PodeRoute -Method Get,Post -Path "/nexus" -ScriptBlock {
+        $path = './data/Nexus.json'
+        $message = ''
+        $failed = $false
+        $saved = $null
+        Enter-PodeLockable -Name 'NexusLock'
+        try {
+            if (Test-Path -Path $path) {
+                try { $saved = Get-Content -Path $path -Raw | ConvertFrom-Json -ErrorAction Stop }
+                catch { $failed = $true; $message = 'data/Nexus.json could not be read. Enter both keys to replace it.' }
+            }
+            $eventKey = [string]$saved.eventid
+            if ($WebEvent.Method -eq 'post') {
+                $failed = $true
+                $eventKey = ([string]$WebEvent.Data.EventKey).Trim()
+                $apiKey = ([string]$WebEvent.Data.APIKEY).Trim()
+                if (-not $apiKey) { $apiKey = [string]$saved.API }   # blank keeps the saved key
+                if (-not $apiKey) { $message = 'Not saved. API Key is required.' }
+                elseif ($eventKey -notmatch '^[A-Za-z0-9_-]+$') { $message = 'Not saved. Event Key must be letters and numbers, like 2026mnwz.' }
+                else {
+                    $new = [pscustomobject]@{ eventid = $eventKey; API = $apiKey }
+                    $new | ConvertTo-Json | Set-Content -Path $path -ErrorAction Stop
+                    $saved = $new
+                    $failed = $false
+                    $message = 'Saved.'
+                }
+            }
+        }
+        catch {
+            Write-WZLog "Nexus settings not saved: $($_.Exception.Message)" -Level Error -Source 'nexus'
+            $failed = $true
+            $message = "Not saved. $($_.Exception.Message)"
+        }
+        finally { Exit-PodeLockable -Name 'NexusLock' }
+        # the API key itself is never sent to the browser
+        Write-PodeViewResponse -Path "Nexusconfig" -Data @{
+            EventKey     = [System.Net.WebUtility]::HtmlEncode($eventKey)
+            KeyHint      = if ($saved.API) { 'Saved. Leave blank to keep it' } else { '' }
+            Message      = [System.Net.WebUtility]::HtmlEncode($message)
+            MessageClass = if ($failed) { 'error' } else { 'ok' }
+        }
+    }
     Add-PodeRouteGroup -path "/pode" -Routes{
                 Add-PodeRoute -Method Get -Path "/update" -ScriptBlock {
             $response = (git pull)

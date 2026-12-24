@@ -6,7 +6,7 @@
           "description": "Read-only live score breakdown" },
         { "section": "Match",    "order": 30, "label": "Test Arena", "href": "/arena/Test", "requires": ["Game2026"],
           "description": "Test mode, manual points and match sounds" },
-        { "section": "Field",    "order": 10, "label": "Stack Lights", "href": "/arena/stack", "requires": ["Game2026"],
+        { "section": "Field",    "order": 10, "label": "Stack Lights", "href": "/arena/stack", "requires": ["Game2026", "Stacklight"],
           "description": "Drive each stack light on, blink or off" },
         { "section": "Field",    "order": 30, "label": "Rules", "homeLabel": "Rule Maker", "href": "/arena/rules",
           "description": "Add a rule to the foul list" },
