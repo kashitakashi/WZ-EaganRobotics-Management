@@ -12,7 +12,7 @@ Add-PodeRouteGroup -Path "/arena" -Routes {
         Add-PodeRoute -Path "/AudioPlayback" -Method Get -ScriptBlock {Write-PodeViewResponse -Path "soundplayer" -Folder "arena"}
     }
     Add-PodeRoute -Method get -Path "/stack" -ScriptBlock {Write-PodeViewResponse -Path "stacklightTest" -Folder "arena"}
-    Add-PodeRoute -Method get -Path "/rules" -ScriptBlock {Write-PodeViewResponse -Path "ruleMaker" -Folder "arena"}
+    Add-PodeRoute -Method Get,Post -Path "/rules" -FilePath "./module/arena/api/Rules-Add.ps1"
     Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "WSTestCode" -Folder "arena"}
 
     Add-PodeRoute -Method get -Path "/log" -scriptblock {Write-PodeDirectoryResponse -Path "./log"}

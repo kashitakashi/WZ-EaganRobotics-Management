@@ -10,20 +10,22 @@ $(Use-PodePartialView -Path 'shared/nav')
         <h1>Nexus</h1>
         <p>API key and event key for the Nexus link</p>
     </div>
+    <p class="sys-msg $($data.MessageClass)" role="status">$($data.Message)</p>
     <div class="card">
-        <form action="./post" id="NexusConfig" method="post" class="form">
+        <form action="/nexus" id="NexusConfig" method="post" class="form">
             <div class="form-row">
                 <label for="APIKEY">API Key</label>
-                <input type="text" id="APIKEY" name="APIKEY" />
+                <input type="password" id="APIKEY" name="APIKEY" autocomplete="new-password" placeholder="$($data.KeyHint)" />
             </div>
             <div class="form-row">
                 <label for="EventKey">Event Key</label>
-                <input type="text" id="EventKey" name="EventKey" />
+                <input type="text" id="EventKey" name="EventKey" autocomplete="off" value="$($data.EventKey)" required />
             </div>
             <div class="form-row">
                 <input type="submit" class="btn-submit" id="btn-submit" value="Save" />
             </div>
         </form>
+        <p class="note">Saved on this server in data/Nexus.json, which WZNexus Link.ps1 reads when it starts. Restart that script after a change.</p>
     </div>
 </main>
 </body>

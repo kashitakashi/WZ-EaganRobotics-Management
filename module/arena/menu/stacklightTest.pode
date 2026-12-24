@@ -3,6 +3,7 @@
 <head>
 $(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Stack Lights' })
     <script src="/js/stacklightTest.js"></script>
+    <script src="/js/scorekeeper.js" defer></script>
 </head>
 <body>
 $(Use-PodePartialView -Path 'shared/nav')
@@ -11,6 +12,7 @@ $(Use-PodePartialView -Path 'shared/nav')
     <h1>Stack Lights</h1>
     <p>Drive each stack light output on, blinking or off</p>
   </div>
+  <p class="sys-msg stack-msg" id="stackMsg" role="status"></p>
   <div class="stack-layout">
     <div class="alliance blue" id="blueContainer">
       <h2>Blue SCC</h2>
