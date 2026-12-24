@@ -95,6 +95,29 @@ The System service card installs `deploy/systemd/wz-server.service` (Linux, syst
 running as root only) and hands the running server over to it. Disable/Enable at boot and Uninstall service are there too. See `deploy/systemd/README.md`.
 Under the service, Restart and Shut down work the same as with `start-server.ps1`.
 
+## Server Config (/system/config)
+
+Menu: System > Server Config. Shows `data/server.json` and lets you change it.
+
+- **Settings** has a form for the settings the server knows: `server` (listen address), `FMS`,
+  `FMSConnect`, `stacklight` and `disabledModules`, each with a note on what it does and
+  whether it applies now or after a restart. **JSON** edits the whole file as text, including
+  settings the form has no field for, which are kept as they are.
+- **Save** checks the config first (valid JSON, host names, true/false, existing module names,
+  `System` never in `disabledModules`, same capitals as the server reads) and shows what
+  changes and what needs a restart. Nothing is written while a check fails.
+- Before every save the current file is copied to `data/config-backups/server_<time>.json`
+  (gitignored, newest 20 kept). **Load** puts a backup in the editor; Save then restores it.
+- Values of keys that look like secrets (`password`, `token`, `secret`, `apiKey`, ...) are sent
+  to the page as `********`. Sending `********` back keeps the saved value.
+- After a save that needs it, the page shows **Restart server** (the same restart as above) and
+  reloads once the server is back. `WZ-Server-Core.ps1` reads `data/server.json` again on every
+  start, so a reload in place picks up a new address or FMS too. `stacklight` is read on every
+  FMS update, so it needs no restart.
+
+Rules: `System-Config.ps1`. Routes: `api/config-*.ps1`. Page: `menu/config.pode`,
+`public/js/system-config.js`.
+
 ## Files
 
 - `routes.ps1` reads `System-Common.ps1` once at startup and passes it to each route with

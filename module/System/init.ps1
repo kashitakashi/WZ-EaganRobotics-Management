@@ -3,3 +3,5 @@
 New-PodeLockable -Name "SystemGitLock"
 # One write to data/modules.json at a time.
 New-PodeLockable -Name "SystemModulesLock"
+# One save of data/server.json (Server Config page) at a time.
+New-PodeLockable -Name "SystemConfigLock"
