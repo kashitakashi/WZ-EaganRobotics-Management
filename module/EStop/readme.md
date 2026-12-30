@@ -72,7 +72,7 @@ next match, or Lite will not start it. Hardware should repeat the call until it 
 
 | Failure | Result |
 | --- | --- |
-| Management server stops, restarts or hangs for 2 s | The field E-stop is reported as pressed. **Lite aborts a running match**, or ends a timeout. |
+| Management server stops, restarts or hangs for 2 s | The field E-stop is reported as pressed. **Lite aborts a running match**, or ends a timeout. It clears once the server has answered steadily for 5 s, about 25 s after a server restart. |
 | Software PLC stops, or loses its link to Lite | Lite keeps the last values and **does not stop the match**. New presses do nothing. The page shows a red warning. |
 | A button Pi is silent for 2 s (power, network, program) | All of its buttons count as pressed. For a field button that **aborts the match**. |
 | Other hardware that calls `POST /api/arena/estop` dies | Nothing is noticed: the server only knows what it is told. |

@@ -8,7 +8,8 @@
 # v1 uses a different order and will not work with this.
 #
 # If the management server has not answered for -TimeoutMs, the field E-stop is reported as
-# pressed, which makes Lite abort a running match.
+# pressed, which makes Lite abort a running match. It clears after the server has answered without
+# a miss for -SteadyMs: a server that just started can still stall, and would stop the next match.
 param(
     # Management server URL. Default: the address in data/server.json.
     [string] $Server = '',
@@ -17,7 +18,8 @@ param(
     [string] $Listen = '0.0.0.0',
     [int] $Port = 502,
     [int] $PollMs = 200,
-    [int] $TimeoutMs = 2000
+    [int] $TimeoutMs = 2000,
+    [int] $SteadyMs = 5000
 )
 
 $ErrorActionPreference = 'Stop'
@@ -154,6 +156,7 @@ $listener = $null
 $clients = [System.Collections.Generic.List[object]]::new()
 $request = $null; $requestAt = 0
 $lastGood = -1          # when the newest good answer was asked for
+$steadyFrom = -1        # start of the current run of good answers, or -1
 $lastError = 'no answer yet'
 $failed = $null         # $true while the server is out of reach; $null before we know
 $liteWas = $false
@@ -175,8 +178,9 @@ try {
                 if ($code -ne 200) { throw "the server answered HTTP $code" }
                 Set-Inputs ($text | ConvertFrom-Json)
                 $lastGood = $requestAt
+                if ($steadyFrom -lt 0) { $steadyFrom = $now }
             }
-            catch { $lastError = $_.Exception.GetBaseException().Message }
+            catch { $steadyFrom = -1; $lastError = $_.Exception.GetBaseException().Message }
             $request = $null
         }
         $lite = [bool]($clients | Where-Object { $now - $_.Last -lt 1000 })
@@ -192,9 +196,11 @@ try {
         # 2. No good answer for too long: report the field E-stop as pressed
         $isStale = if ($lastGood -lt 0) { $now -ge $TimeoutMs } else { $now - $lastGood -ge $TimeoutMs }
         if ($isStale) {
+            $steadyFrom = -1
             $inputs[0] = $false
             if ($failed -ne $true) { Write-Log "FIELD E-STOP PRESSED: management server not answering ($lastError)"; $failed = $true }
         }
+        elseif ($failed -eq $true -and ($steadyFrom -lt 0 -or $now - $steadyFrom -lt $SteadyMs)) { $inputs[0] = $false }
         elseif ($lastGood -ge 0 -and $failed -ne $false) { Write-Log 'Management server is answering'; $failed = $false }
 
         # 3. Start listening once the real state is known (or known to be out of reach), so a

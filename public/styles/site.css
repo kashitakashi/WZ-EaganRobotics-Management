@@ -694,6 +694,7 @@ input[type="range"] { width: 100%; }
 .fp-actions { margin-top: 1rem; }
 .fp-changes { margin: 0 0 .75rem; padding-left: 1.2rem; }
 .fp-changes:empty { display: none; }
+#fpPublic { width: 100%; padding: .6rem .75rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font-family: monospace; resize: vertical; }
 .fp-log { margin: 0 0 1rem; padding: .75rem; background: var(--surface-2); border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; }
 @media (max-width: 700px) {
   .fp-pins { grid-template-columns: 1fr; }
