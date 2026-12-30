@@ -10,40 +10,46 @@ $(Use-PodePartialView -Path 'shared/nav')
         <h1>Rule Maker</h1>
         <p>Add a rule to the foul list</p>
     </div>
+    <p class="sys-msg $($data.MessageClass)" role="status">$($data.Message)</p>
     <div class="card">
-        <form action="/api/arena/ruleadd" id="newrule" method="post" class="form">
+        <form action="/arena/rules" id="newrule" method="post" class="form">
             <div class="form-row split">
                 <div>
                     <label for="RuleID">Rule ID</label>
-                    <input type="text" id="RuleID" name="RuleID" />
+                    <input type="text" id="RuleID" name="RuleID" value="$($data.RuleID)" placeholder="G401" required />
                 </div>
                 <div>
                     <label for="Ranking">Foul Level</label>
-                    <input type="text" id="Ranking" name="Ranking" />
+                    <select id="Ranking" name="Ranking">$($data.RankingOptions)</select>
                 </div>
+            </div>
+            <div class="form-row">
+                <label for="Title">Title</label>
+                <input type="text" id="Title" name="Title" value="$($data.Title)" />
             </div>
             <div class="form-row">
                 <label for="Short">Short Description</label>
-                <input type="text" id="Short" name="Short" />
+                <input type="text" id="Short" name="Short" value="$($data.Short)" required />
             </div>
             <div class="form-row">
                 <label for="Long">Detailed Description</label>
-                <input type="text" id="Long" name="Long" />
+                <input type="text" id="Long" name="Long" value="$($data.Long)" />
             </div>
             <div class="form-row split">
                 <div>
-                    <label for="Enhanced">Repeated</label>
-                    <input type="text" id="Enhanced" name="Enhanced" />
+                    <label for="Enhanced">Foul Level when Repeated</label>
+                    <select id="Enhanced" name="Enhanced">$($data.EnhancedOptions)</select>
                 </div>
                 <div>
                     <label for="Visability">Rule Visible on Dashboard</label>
-                    <input type="text" id="Visability" name="Visability" />
+                    <select id="Visability" name="Visability"><option value="false">No</option><option value="true" $($data.VisibleSelected)>Yes</option></select>
                 </div>
             </div>
             <div class="form-row">
-                <input type="submit" class="btn-submit" id="btn-submit" value="Add rule" />
+                <input type="submit" class="btn-submit" id="btn-submit" value="Save rule" />
             </div>
         </form>
+        <p class="note">Saved on this server in data/GameRules.json. Saving a rule ID that is already there replaces that rule.</p>
     </div>
 </main>
 </body>
