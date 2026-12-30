@@ -5,7 +5,9 @@
 $ESStations  = @('R1', 'R2', 'R3', 'B1', 'B2', 'B3')
 $ESKeyFile   = './data/estop.json'         # { "key": "..." }, gitignored like all of data/
 $ESStateFile = './data/estop-state.json'
+$ESDeviceFile = './data/estop-devices.json' # the button Pis we expect to hear from
 $ESPlcStaleMs = 2000                       # software PLC counts as offline after this
+$ESDeviceStaleMs = 2000                    # a button Pi's stops count as pressed after this
 
 function New-ESState {
     param([bool]$FieldPressed = $false)
@@ -73,9 +75,74 @@ function Test-ESRequestKey {
 
 function Get-ESNow { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
 
+# ---- Button Pis (pi/estop_buttons.py) ----------------------------------------------------
+# Kept apart from the state above: a physical button is pressed for as long as it is pushed in,
+# and the page cannot clear it. EStopDevices is
+#   @{ name = @{ seen; offline; buttons = @( @{ target; type; pressed } ) } }
+# Call these functions inside the EStopLock.
+
+# The Pis we expect, from the last run. They get the usual time to check in, and after that
+# their buttons count as pressed.
+function Read-ESDevices {
+    $devices = @{}
+    if (-not (Test-Path $ESDeviceFile)) { return $devices }
+    try {
+        $saved = Get-Content $ESDeviceFile -Raw | ConvertFrom-Json -ErrorAction Stop
+        foreach ($p in $saved.PSObject.Properties) {
+            $devices[$p.Name] = @{
+                seen = Get-ESNow; offline = $false
+                buttons = @($p.Value | ForEach-Object { @{ target = [string]$_.target; type = [string]$_.type; pressed = $false } })
+            }
+        }
+    }
+    catch { Write-WZLog "data/estop-devices.json could not be read, button Pis are unknown until they report: $_" -Level Error -Source 'estop' }
+    return $devices
+}
+
+function Save-ESDevices {
+    param($Devices)
+    $out = [ordered]@{}
+    foreach ($n in ($Devices.Keys | Sort-Object)) {
+        $out[$n] = @($Devices[$n].buttons | ForEach-Object { [ordered]@{ target = $_.target; type = $_.type } })
+    }
+    $tmp = "$ESDeviceFile.tmp"
+    ConvertTo-Json -InputObject $out -Depth 5 | Set-Content -Path $tmp -ErrorAction Stop
+    Move-Item -Path $tmp -Destination $ESDeviceFile -Force -ErrorAction Stop
+}
+
+# Marks each Pi online or offline and logs the change.
+function Update-ESDevices {
+    param($Devices)
+    $now = Get-ESNow
+    foreach ($n in @($Devices.Keys)) {
+        $off = ($now - [long]$Devices[$n].seen) -ge $ESDeviceStaleMs
+        if ($off -eq $Devices[$n].offline) { continue }
+        $Devices[$n].offline = $off
+        if ($off) { Write-WZLog "Button Pi '$n' went silent, its stops count as pressed" -Level Error -Source 'estop' }
+        else { Write-WZLog "Button Pi '$n' is back" -Source 'estop' }
+    }
+}
+
+# What Lite and the displays get: a stop is on if it was pressed on the page or through the
+# API, or if a physical button is in, or if that button's Pi is silent.
+function Get-ESEffective {
+    param($State, $Devices)
+    $out = New-ESState -FieldPressed $State.field
+    foreach ($s in $ESStations) { foreach ($t in @('estop', 'astop')) { $out.stations[$s][$t] = $State.stations[$s][$t] } }
+    foreach ($d in $Devices.Values) {
+        foreach ($b in $d.buttons) {
+            if (-not ($b.pressed -or $d.offline)) { continue }
+            if ($b.target -eq 'field') { $out.field = $true } else { $out.stations[$b.target][$b.type] = $true }
+        }
+    }
+    return $out
+}
+
 # What GET /api/arena/estop returns.
 function Get-ESPublic {
-    param($State, $Plc)
+    param($State, $Plc, $Devices)
+    Update-ESDevices $Devices
+    $effective = Get-ESEffective $State $Devices
     $online = ((Get-ESNow) - [long]$Plc.seen) -lt $ESPlcStaleMs
     $lite = $online -and [bool]$Plc.lite
     $c = @($Plc.coils)
@@ -89,9 +156,14 @@ function Get-ESPublic {
     }
     return [ordered]@{
         success  = $true
-        field    = $State.field
-        stations = $State.stations
+        field    = $effective.field
+        stations = $effective.stations
         changed  = $State.changed
+        # the part of the above that "clear" can turn off
+        clearable = [ordered]@{ field = $State.field; stations = $State.stations }
+        devices  = @($Devices.Keys | Sort-Object | ForEach-Object {
+            [ordered]@{ name = $_; online = -not $Devices[$_].offline; buttons = @($Devices[$_].buttons) }
+        })
         plc      = [ordered]@{ online = $online; liteConnected = $lite; coils = $lights }
     }
 }

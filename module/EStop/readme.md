@@ -38,11 +38,19 @@ button or /arena/estop  ->  management server  <-  soft-plc.ps1  <-  Cheesy Aren
 To run the software PLC on another machine, pass `-Server http://<management server>` and set
 the `WZ_ESTOP_KEY` environment variable to the key.
 
+## Physical buttons
+
+`pi/estop_buttons.py` runs on a Raspberry Pi and reports real buttons to this server. Wiring and
+setup are in `pi/readme.md`. A physical button counts as pressed while it is pushed in; the page
+shows it but cannot clear it. Each Pi is remembered, so one that is switched off counts as
+pressed until it is back or you press **Remove** on `/arena/estop`.
+
 ## API
 
 `GET /api/arena/estop` returns the state and needs no key, so displays can use it. `plc.coils`
 holds the lights Lite is asking for (`green`, `orange`, `red`, `blue`, `buzzer`, `fieldReset`,
-`awardsMode`), or null when Lite is not connected. Red and blue mean that alliance is **not** ready.
+`awardsMode`), or null when Lite is not connected. `field` and `stations` include physical buttons; `clearable` leaves them out, and
+`devices` lists the button Pis. Red and blue mean that alliance is **not** ready.
 
 `POST /api/arena/estop` presses or clears a stop, with the key in the `X-EStop-Key` header:
 
@@ -66,7 +74,8 @@ next match, or Lite will not start it. Hardware should repeat the call until it 
 | --- | --- |
 | Management server stops, restarts or hangs for 2 s | The field E-stop is reported as pressed. **Lite aborts a running match**, or ends a timeout. |
 | Software PLC stops, or loses its link to Lite | Lite keeps the last values and **does not stop the match**. New presses do nothing. The page shows a red warning. |
-| A button's own hardware dies | Nothing is noticed: the server only knows what it is told. |
+| A button Pi is silent for 2 s (power, network, program) | All of its buttons count as pressed. For a field button that **aborts the match**. |
+| Other hardware that calls `POST /api/arena/estop` dies | Nothing is noticed: the server only knows what it is told. |
 | `data/estop-state.json` is damaged | The server starts with the field E-stop pressed. |
 
 So don't restart the server, or turn this module off, during a match while Lite's PLC address is set.

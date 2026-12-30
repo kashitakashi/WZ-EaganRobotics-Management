@@ -8,3 +8,5 @@ Initialize-ESKey
 Set-PodeState -Name 'EStop' -Value (Read-ESState) | Out-Null
 # What the software PLC last reported. Empty until it checks in.
 Set-PodeState -Name 'EStopPlc' -Value @{ seen = 0; lite = $false; coils = @() } | Out-Null
+# The button Pis, see EStop-Common.ps1
+Set-PodeState -Name 'EStopDevices' -Value (Read-ESDevices) | Out-Null

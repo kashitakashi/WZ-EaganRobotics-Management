@@ -8,7 +8,9 @@
     $coils = @($WebEvent.Data.coils | Where-Object { $_ -is [bool] } | Select-Object -First 9)
     $out = Lock-PodeObject -Name 'EStopLock' -Return -ScriptBlock {
         Set-PodeState -Name 'EStopPlc' -Value @{ seen = (Get-ESNow); lite = $lite; coils = $coils } | Out-Null
-        $state = Get-PodeState -Name 'EStop'
+        $devices = Get-PodeState -Name 'EStopDevices'
+        Update-ESDevices $devices
+        $state = Get-ESEffective (Get-PodeState -Name 'EStop') $devices
         @{ field = $state.field; stations = $state.stations } | ConvertTo-Json -Depth 5
     }
     Write-PodeJsonResponse -Value $out

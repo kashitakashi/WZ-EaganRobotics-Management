@@ -664,6 +664,9 @@ input[type="range"] { width: 100%; }
 .es-press.pressed, .alliance .es-cell .es-press.pressed { background: #fde047; color: #1f1300; box-shadow: 0 0 0 4px #f87171; }
 .es-press { flex-direction: column; white-space: nowrap; padding: 0 .25rem; }
 .es-press.pressed::after { content: "ON"; font-size: .8em; line-height: 1; }
+.es-press.pressed.held::after { content: "AT BUTTON"; }
+.es-devices { margin-bottom: 1rem; }
+.es-device { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .5rem 0; }
 /* Clear keeps its space while it is not needed, so a press never moves the other buttons */
 #mainview .es-clear:disabled { visibility: hidden; }
 .es-all { margin-bottom: 1rem; }

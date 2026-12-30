@@ -36,6 +36,11 @@ $(Use-PodePartialView -Path 'shared/nav')
         <span class="note">Lite keeps a station E-stop on until the match is over, even if you clear it here.</span>
     </div>
 
+    <div class="card es-devices" id="esDevices" hidden>
+        <h3>Physical buttons</h3>
+        <div id="esDeviceList"></div>
+    </div>
+
     <div class="card">
         <h3>E-stop key</h3>
         <form class="form" id="esKeyForm" autocomplete="off">

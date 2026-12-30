@@ -3,7 +3,7 @@
     #   { "target": "R1", "type": "estop", "action": "press" }
     # target: R1-R3, B1-B3, field, or all (all can only be cleared)
     # type:   estop (default) or astop; the field has only an estop
-    # A press stays on until something clears it.
+    # A press stays on until something clears it. Buttons on a Pi are separate, see buttons.ps1.
     . ./module/EStop/EStop-Common.ps1
     if (-not (Test-ESRequestKey)) { return }
 
@@ -39,7 +39,7 @@
         try { Save-ESState $state } catch { $saveError = [string]$_ }
         @{
             saveError = $saveError
-            json = Get-ESPublic -State $state -Plc (Get-PodeState -Name 'EStopPlc') | ConvertTo-Json -Depth 5
+            json = Get-ESPublic -State $state -Plc (Get-PodeState -Name 'EStopPlc') -Devices (Get-PodeState -Name 'EStopDevices') | ConvertTo-Json -Depth 5
         }
     }
 
