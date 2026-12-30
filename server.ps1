@@ -31,7 +31,9 @@ $FMSAddress = $serverSettings.FMS #address to pull websocket for CA
 # The System module (/system) writes "restart" or "shutdown" here just before it stops Pode.
 $exitFile = "./data/.server-exit"
 if (Test-Path $exitFile) { Remove-Item $exitFile -Force }
-Start-PodeServer -Threads 4 -EnablePool WebSockets -FilePath ".\WZ-Server-Core.ps1"
+# Enough threads that pages waiting on switched-off devices (kiosks, Pis) can't hold up the
+# software PLC: if that gets no answer for 2 s, it stops the match.
+Start-PodeServer -Threads 12 -EnablePool WebSockets -FilePath ".\WZ-Server-Core.ps1"
 
 # Exit codes, read by start-server.ps1:
 #   0  stopped (Ctrl+C, or Shut down on /system)

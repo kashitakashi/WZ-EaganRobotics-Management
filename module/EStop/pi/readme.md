@@ -4,6 +4,9 @@
 them to Cheesy Arena Lite v2 (see `../readme.md`). **Backup only:** teams still use their driver
 station E-stop.
 
+For buttons on a Pi that also runs stack lights or sensors, or to choose the pins from the server,
+use `../../FieldPi/readme.md` instead of this program.
+
 ## Wiring
 
 - Use the **normally closed (NC)** contact of each button: one side to the GPIO pin, the other to

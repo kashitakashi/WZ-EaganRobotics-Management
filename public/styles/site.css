@@ -673,3 +673,24 @@ input[type="range"] { width: 100%; }
 @media (max-width: 700px) {
   .es-alliances { grid-template-columns: 1fr; }
 }
+
+/* ---------- Field Pis page (/fieldpi) ---------- */
+.fp-pick { width: auto; min-width: 14rem; max-width: 100%; }
+.fp-services { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 1rem; }
+.fp-service { display: flex; align-items: center; gap: .6rem; }
+.fp-pins { display: grid; gap: .5rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+.fp-pin { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: .25rem .75rem; align-items: center; padding: .4rem .6rem; border-left: 4px solid var(--border); border-radius: 6px; }
+.fp-pin[data-service="ledout"] { border-left-color: var(--accent); }
+.fp-pin[data-service="estop"] { border-left-color: var(--red); }
+.fp-pin[data-service="sensorin"] { border-left-color: var(--ok); }
+.fp-pin.changed { background: var(--surface-2); outline: 1px solid var(--accent); }
+.fp-gpio { color: var(--text); }
+.fp-gpio small { display: block; color: var(--muted); font-weight: 400; }
+.fp-no { grid-column: 2; font-size: .85rem; }
+.fp-settings { margin-top: 1.25rem; }
+.fp-actions { margin-top: 1rem; }
+.fp-changes { margin: 0 0 .75rem; padding-left: 1.2rem; }
+.fp-changes:empty { display: none; }
+@media (max-width: 700px) {
+  .fp-pins { grid-template-columns: 1fr; }
+}

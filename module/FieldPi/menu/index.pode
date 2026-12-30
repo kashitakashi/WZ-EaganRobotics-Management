@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'Field Pis' })
+    <script src="/js/fieldpi.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>Field Pis</h1>
+        <p>Choose what each GPIO pin does</p>
+    </div>
+    <p class="fk-msg" id="fpMsg" role="status"></p>
+
+    <div class="card fk-section" id="fpPickCard" hidden>
+        <div class="toolbar">
+            <label for="fpPick">Pi</label>
+            <select id="fpPick" class="fp-pick"></select>
+            <button type="button" class="btn-ghost" id="fpReload">Reload</button>
+            <button type="button" class="btn-ghost" id="fpRemove">Remove from list</button>
+        </div>
+        <div class="fp-services" id="fpServices"></div>
+    </div>
+
+    <div class="card fk-section" id="fpPinsCard" hidden>
+        <h3>Pins</h3>
+        <div class="fp-pins" id="fpPins"></div>
+        <div class="form fp-settings" id="fpSettings" hidden>
+            <h3>Stop button settings</h3>
+            <div class="form-row split">
+                <div>
+                    <label for="fpDevice">Name on the E-Stops page</label>
+                    <input type="text" id="fpDevice" maxlength="32" placeholder="red" />
+                </div>
+                <div>
+                    <label for="fpServer">This server, as the Pi reaches it</label>
+                    <input type="text" id="fpServer" placeholder="http://172.16.20.6" />
+                </div>
+            </div>
+        </div>
+        <div class="toolbar fp-actions">
+            <button type="button" id="fpApply" disabled>Review changes</button>
+            <button type="button" class="btn-ghost" id="fpUndo" disabled>Undo edits</button>
+        </div>
+    </div>
+
+    <div class="card fk-section">
+        <h3>Add a Pi</h3>
+        <form class="form" id="fpAdd" autocomplete="off">
+            <div class="form-row split">
+                <div><label for="fpName">Name</label><input type="text" id="fpName" maxlength="40" placeholder="Red SCC" /></div>
+                <div><label for="fpHost">IP address</label><input type="text" id="fpHost" placeholder="172.16.20.31" required /></div>
+            </div>
+            <div class="form-row split">
+                <div><label for="fpPort">Port</label><input type="number" id="fpPort" value="8088" min="1" max="65535" /></div>
+                <div><label for="fpKey">Manager key from the Pi</label><input type="password" id="fpKey" autocomplete="off" required /></div>
+            </div>
+            <div class="toolbar"><input type="submit" value="Add Pi" /></div>
+            <p class="note">install-services.sh prints the address and key on the Pi. The key is also in manager/key.</p>
+        </form>
+    </div>
+
+    <p class="note" id="fpKeyNote"></p>
+
+    <dialog class="sys-dialog" id="fpDialog">
+        <h3 id="fpDialogTitle"></h3>
+        <ul id="fpDialogList" class="fp-changes"></ul>
+        <p id="fpDialogNote"></p>
+        <div class="toolbar sys-dialog-buttons">
+            <button type="button" class="btn-ghost" id="fpNo">Cancel</button>
+            <button type="button" id="fpYes">Apply</button>
+        </div>
+    </dialog>
+</main>
+</body>
+</html>
