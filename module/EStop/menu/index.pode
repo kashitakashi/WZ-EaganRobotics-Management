@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'E-Stops' })
+    <script src="/js/estop.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>E-Stops</h1>
+        <p>Software backup only. Use the driver station E-stop first.</p>
+    </div>
+
+    <p class="es-banner" id="esBanner" role="alert" hidden></p>
+
+    <div class="card es-status" id="esStatus">
+        <span class="fk-pill" id="esServer">Server: checking</span>
+        <span class="fk-pill" id="esPlc">Software PLC: checking</span>
+        <span class="fk-pill" id="esLite">Cheesy Arena Lite: checking</span>
+    </div>
+
+    <div class="es-field" id="esField">
+        <button type="button" class="es-press" data-target="field" data-type="estop">STOP THE FIELD</button>
+        <button type="button" class="btn-ghost es-clear" data-target="field" data-type="estop" disabled>Clear field E-stop</button>
+        <p class="note">Aborts the match for all six robots.</p>
+    </div>
+
+    <div class="es-alliances">
+        <section class="alliance red" id="esRed"><h2>Red</h2></section>
+        <section class="alliance blue" id="esBlue"><h2>Blue</h2></section>
+    </div>
+
+    <div class="toolbar es-all">
+        <button type="button" class="btn-ghost es-clear" data-target="all" data-type="estop">Clear every stop</button>
+        <span class="note">Lite keeps a station E-stop on until the match is over, even if you clear it here.</span>
+    </div>
+
+    <div class="card">
+        <h3>E-stop key</h3>
+        <form class="form" id="esKeyForm" autocomplete="off">
+            <div class="form-row">
+                <label for="esKey">Key for this device</label>
+                <input type="password" id="esKey" autocomplete="off" />
+            </div>
+            <div class="toolbar">
+                <input type="submit" value="Save key" />
+                <span class="note" id="esKeyNote"></span>
+            </div>
+            <p class="note">The key is in data/estop.json on the server. It is saved in this browser only.</p>
+        </form>
+    </div>
+</main>
+</body>
+</html>
