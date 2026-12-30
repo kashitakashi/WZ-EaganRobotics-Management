@@ -46,7 +46,16 @@ isn't running as root.
 
 Run as root inside the container.
 
-1. Install PowerShell 7 and Pode 2.x, and clone the repo into root's home folder:
+1. Install PowerShell 7 and Pode 2.x, and clone the repo into root's home folder.
+   On a Debian or Ubuntu container, `deploy/lxc/install.sh` does all of this step:
+
+   ```
+   apt-get update && apt-get install -y curl
+   curl -fsSLO https://raw.githubusercontent.com/kashitakashi/WZ-EaganRobotics-Management/alpha/deploy/lxc/install.sh
+   bash install.sh
+   ```
+
+   Or, with PowerShell 7 already installed, by hand:
 
    ```
    cd /root
