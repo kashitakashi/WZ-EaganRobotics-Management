@@ -78,7 +78,7 @@ Each folder in `module/` is a module. Turn them on or off at **System > Modules*
 | --- | --- | --- |
 | `arena` | Yes | Core arena pages, FMS match state, match sounds and audience displays |
 | `Game2026` | Yes | 2026 scoring, scorekeeper data, hub shift timing and the FMS message handler |
-| `Stacklight` | Yes | Addresses of the stack light controllers |
+| `Stacklight` | Yes | Addresses and manual control of the stack light controllers |
 | `music` | Yes | Music control and automatic playlist changes through foobar2000 with Beefweb |
 | `StationDisplay` | Yes | Full-screen team number sign for each driver station ([readme](module/StationDisplay/readme.md)) |
 | `FreeKiosk` | Yes | Registers and controls FreeKiosk Android tablets ([readme](module/FreeKiosk/readme.md)) |
@@ -95,7 +95,9 @@ Keep `arena` and `Game2026` on for a 2026 event. The scoring pages, displays and
 | Match | Scorekeeper | `/arena/scorekeeper` | Enter tower levels and fouls, and see the live score |
 | Match | Announcer | `/arena/Announcer` | Read the live score breakdown |
 | Match | Test Arena | `/arena/Test` | Turn on test mode, add points by hand and play match sounds |
+| Field | Stack Lights | `/arena/stack` | Set each stack light relay on, blinking or off by hand |
 | Field | Stack Setup | `/api/arena/Stack/config` | Set the stack light controller addresses |
+| Field | Rules | `/arena/rules` | Add or replace a rule in this server's foul list |
 | Audio | Music | `/music` | Switch playlists, pick a crowd rally song or stop the music |
 | Audio | Game Audio | `/arena/Audiance/AudioPlayback` | Play match sounds on the sound computer |
 | Displays | Overlay | `/arena/Audiance/game` | Show the green-screen score bug for the stream |
@@ -103,13 +105,12 @@ Keep `arena` and `Game2026` on for a 2026 event. The scoring pages, displays and
 | Displays | Stations | `/arena/station/R1` to `/arena/station/B3` | Show a team number at each driver station |
 | Displays | Kiosks | `/kiosk` | Control the FreeKiosk tablets |
 | System | Player Setup | `/setup` | Set the Beefweb address, login and playlists |
+| System | Nexus | `/nexus` | Save the Nexus API key and event key for `WZNexus Link.ps1` |
 | System | WS Test | `/arena/wstest` | Send a test message to connected browsers |
 | System | Logs | `/arena/log` | Browse the files in `log/`, including saved match results |
 | System | Server Admin | `/system` | Update, switch branch, restart, shut down or install the service |
 | System | Server Logs | `/system/logs` | Search and download the server's messages and errors |
 | System | Modules | `/system/modules` | Turn modules on or off |
-
-The menu also links to Stack Lights, Rules and Nexus, which are not finished. See [Known gaps](#known-gaps).
 
 > **There is no login.** Anyone who can reach the server can open every page, including
 > restart and shut down. Keep it on the field network, not on public Wi-Fi or the internet.
@@ -119,7 +120,8 @@ The menu also links to Stack Lights, Rules and Nexus, which are not finished. Se
 1. **FMS.** Start Cheesy Arena or Freezy Arena first, then this server. If the FMS was not
    running when the server started, restart the server from **System > Server Admin**.
 2. **Stack lights.** On **Field > Stack Setup**, enter the address and port (normally 80) of the
-   red, blue and middle controllers and press Save. Then set `"stacklight": true` in
+   red, blue and middle controllers and press Save. Test them on
+   **Field > Stack Lights**. Then set `"stacklight": true` in
    `data/server.json` and restart. Leave it `false` when the controllers are not connected.
 3. **Music.** Install the Beefweb component in foobar2000. On **System > Player Setup**, enter
    its address and port (8880 by default), and the user name and password if Beefweb requires
@@ -194,14 +196,13 @@ the current view as a text file, with passwords and API keys hidden.
 | A page or menu link is missing | Its module, or one it needs, is off. Check **System > Modules** and restart. |
 | Music does not change | Check that Beefweb is reachable and every part has a playlist on **System > Player Setup**. |
 | No match sounds | Reload the Game Audio page and click it once. Reload it after every server restart too. |
-| Stack lights do not react | Check the addresses on **Field > Stack Setup** and that `stacklight` is `true`. |
+| Stack lights do not react | Test them on **Field > Stack Lights**. Check the addresses on **Field > Stack Setup** and that `stacklight` is `true`. |
 
 If none of that helps, look in **System > Server Logs**.
 
 ## Known gaps
 
-- **Stack Lights** (`/arena/stack`): the On, Blink and Off buttons are not connected to anything yet.
-- **Rules** (`/arena/rules`) and **Nexus** (`/nexus`): the pages open, but Save returns an error.
+- **Rules** (`/arena/rules`): rules are saved in `data/GameRules.json`, but no other page uses them yet.
 
 ## For developers
 
