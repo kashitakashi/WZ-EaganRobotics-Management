@@ -8,7 +8,16 @@ or score sensors. The page is **Field > Field Pis** (`/fieldpi`).
 1. On the Pi, get [kashitakashi/rpi-networkgpio](https://github.com/kashitakashi/rpi-networkgpio) and run
    `sudo ./install-services.sh`. It prints an address, port and manager key.
 2. Open **Field > E-Stops** and save the E-stop key in this browser. Changes need it.
-3. On **Field > Field Pis**, add the Pi with what the installer printed.
+3. On **Field > Field Pis**, enter the Pi's address and its SSH username and password. The server logs in
+   once and reads the manager key itself. Or pick **Enter it myself** and type the key the installer printed.
+
+About the SSH login:
+
+- The user needs sudo rights, because only root can read the key. The password is not saved or logged.
+- The page sends it to this server over plain HTTP, so only do this on the field network.
+- The server must run on Linux with `openssh-client` installed, and SSH must be on at port 22 on the Pi.
+- The first login trusts the Pi's SSH host key and keeps it in `data/fieldpi_known_hosts`. If the key
+  changes later, for example after a new SD card, the page asks before it sends the password.
 
 ## Change pins
 
@@ -30,7 +39,7 @@ Everything that changes something needs the `X-EStop-Key` header.
 | Call | Does |
 | --- | --- |
 | `GET /api/fieldpi/list` | Lists the Pis, without their keys |
-| `POST /api/fieldpi/register` | Adds a Pi, after checking that it answers |
+| `POST /api/fieldpi/register` | Adds a Pi, after checking that it answers. Takes `name`, `host`, `port` and either `key` or `user` and `password` |
 | `POST /api/fieldpi/:id/remove` | Removes it from the list |
 | `GET /api/fieldpi/:id/pins` | Pins, jobs, service state and the last change's result |
 | `POST /api/fieldpi/:id/pins` | Applies pins. 409 if a match is on (repeat with `"force": true`), or someone else changed them |

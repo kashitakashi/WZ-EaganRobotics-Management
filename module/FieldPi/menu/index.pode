@@ -54,10 +54,23 @@ $(Use-PodePartialView -Path 'shared/nav')
             </div>
             <div class="form-row split">
                 <div><label for="fpPort">Port</label><input type="number" id="fpPort" value="8088" min="1" max="65535" /></div>
-                <div><label for="fpKey">Manager key from the Pi</label><input type="password" id="fpKey" autocomplete="off" required /></div>
+                <div>
+                    <label for="fpHow">Get the manager key</label>
+                    <select id="fpHow">
+                        <option value="ssh">Log in to the Pi over SSH</option>
+                        <option value="key">Enter it myself</option>
+                    </select>
+                </div>
             </div>
-            <div class="toolbar"><input type="submit" value="Add Pi" /></div>
-            <p class="note">install-services.sh prints the address and key on the Pi. The key is also in manager/key.</p>
+            <div class="form-row split" id="fpLogin">
+                <div><label for="fpUser">Pi username</label><input type="text" id="fpUser" maxlength="32" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="pi" required /></div>
+                <div><label for="fpPassword">Pi password</label><input type="password" id="fpPassword" maxlength="200" autocomplete="new-password" required /></div>
+            </div>
+            <div class="form-row" id="fpKeyRow" hidden>
+                <label for="fpKey">Manager key from the Pi</label><input type="password" id="fpKey" autocomplete="off" />
+            </div>
+            <div class="toolbar"><input type="submit" value="Add Pi" id="fpAddBtn" /></div>
+            <p class="note" id="fpHowNote"></p>
         </form>
     </div>
 

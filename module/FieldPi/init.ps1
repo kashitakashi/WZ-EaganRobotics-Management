@@ -4,3 +4,4 @@
 # Pi run at a time: a Pi that is off must not tie up the threads the software PLC depends on.
 New-PodeLockable -Name 'FieldPiLock'
 New-PodeLockable -Name 'FieldPiCall'
+New-PodeLockable -Name 'FieldPiLogin'    # one SSH login at a time, see FieldPi-Ssh.ps1

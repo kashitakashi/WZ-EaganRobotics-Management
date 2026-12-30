@@ -4,6 +4,7 @@
 #   API  : GET  /api/fieldpi/list
 #          GET  /api/fieldpi/:id/pins       pins, choices and services, from the Pi
 #          POST /api/fieldpi/register       { name, host, port, key }          needs X-EStop-Key
+#                                          or { ..., user, password } to read the key over SSH
 #          POST /api/fieldpi/:id/remove                                        needs X-EStop-Key
 #          POST /api/fieldpi/:id/pins       { rev, pins, settings, force }     needs X-EStop-Key
 #          POST /api/fieldpi/:id/restart    { service, force }                 needs X-EStop-Key

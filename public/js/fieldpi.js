@@ -264,16 +264,50 @@
             api('POST', '/' + piId() + '/remove', {}).then(function (r) { say(r.success ? 'Removed' : r.error, !r.success); return r.success && loadList(); });
         });
     });
+    function showHow() {
+        var ssh = el('fpHow').value === 'ssh';
+        el('fpLogin').hidden = !ssh;
+        el('fpKeyRow').hidden = ssh;
+        el('fpUser').required = el('fpPassword').required = ssh;
+        el('fpKey').required = !ssh;
+        el('fpHowNote').textContent = ssh ?
+            'Run install-services.sh on the Pi first. The login is used once to read the key and is not saved.' :
+            'install-services.sh prints the address and key on the Pi. The key is also in manager/key.';
+    }
+    function addPi(body) {
+        say(body.user ? 'Logging in to the Pi...' : 'Checking the Pi...');
+        return api('POST', '/register', body).then(function (r) {
+            if (r.reason !== 'hostkey') { return r; }
+            return ask('Is this a different Pi?', [], body.host + ' now answers with a different SSH host key. That is normal if the ' +
+                'Pi or its SD card was replaced. If not, another device may be using its address, and it would get this password.',
+                'Log in anyway').then(function (yes) {
+                if (!yes) { return r; }
+                body.newHostKey = true;
+                return api('POST', '/register', body);
+            });
+        });
+    }
+    el('fpHow').addEventListener('change', showHow);
     el('fpAdd').addEventListener('submit', function (e) {
         e.preventDefault();
-        say('Checking the Pi...');
-        api('POST', '/register', { name: el('fpName').value, host: el('fpHost').value, port: el('fpPort').value, key: el('fpKey').value }).then(function (r) {
+        var body = { name: el('fpName').value, host: el('fpHost').value, port: el('fpPort').value };
+        if (el('fpHow').value === 'ssh') {
+            body.user = el('fpUser').value;
+            body.password = el('fpPassword').value;
+        } else {
+            body.key = el('fpKey').value;
+        }
+        el('fpAddBtn').disabled = true;
+        addPi(body).then(function (r) {
+            el('fpAddBtn').disabled = false;
             if (!r.success) { say(r.error, true); return; }
             el('fpAdd').reset();
+            showHow();
             say('Added');
             loadList(r.id);
         });
     });
+    showHow();
     el('fpKeyNote').textContent = getKey() ? '' : 'Changes need the E-stop key. Save it on the E-Stops page (Field menu) in this browser first.';
     loadList();
 })();

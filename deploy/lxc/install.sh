@@ -37,7 +37,7 @@ export DEBIAN_FRONTEND=noninteractive
 
 step "Installing git and download tools"
 apt-get update
-apt-get install -y ca-certificates curl git
+apt-get install -y ca-certificates curl git openssh-client
 
 step "Installing PowerShell 7"
 if ! dpkg -s packages-microsoft-prod >/dev/null 2>&1; then
