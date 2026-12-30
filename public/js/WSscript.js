@@ -11,7 +11,7 @@ $(document).ready(() => {
     });
 
     // create the websocket
-    var ws = new WebSocket("ws://localhost:80/");
+    var ws = new WebSocket((window.location.protocol === "https:" ? "wss://" : "ws://") + window.location.host + "/");
 
     // event for inbound messages to append them
     ws.onmessage = function(evt) {

@@ -1,7 +1,7 @@
 async function updateTagFromJson() {
   try {
     // 1. Fetch data from your JSON endpoint
-    var url = "http://" + window.location.hostname + "/api/arena/FullScreenDisplay";
+    var url = "/api/arena/FullScreenDisplay";
 
     const response = await fetch(url);
     const data = await response.json();
@@ -107,7 +107,7 @@ async function updateTagFromJson() {
 async function shifttimers(){
   try{
  // 1. Fetch data from your JSON endpoint
-    var url = "http://" + window.location.hostname + "/api/arena/shifttiming";
+    var url = "/api/arena/shifttiming";
 
     const response = await fetch(url);
     const data = await response.json();

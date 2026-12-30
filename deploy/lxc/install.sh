@@ -6,7 +6,8 @@
 #
 # It installs PowerShell 7 (Microsoft apt repository) and Pode 2.x (PowerShell Gallery),
 # then clones the alpha branch. Safe to run again: it updates what is already there and
-# never discards local changes in the clone.
+# never discards local changes in the clone. The server makes its own HTTPS certificate on the
+# first run.
 #
 # Optional settings, as environment variables:
 #   WZ_BRANCH   branch to check out   (default: alpha)
@@ -77,10 +78,11 @@ Done: $(git -C "$WZ_DIR" log -1 --format='%h %s') ($WZ_BRANCH) in $WZ_DIR
 
 Next:
   cd $WZ_DIR
-  pwsh ./server.ps1          # the first run writes data/server.json and stops
+  pwsh ./server.ps1          # the first run writes data/server.json and the HTTPS
+                             # certificate (data/https), and stops
   nano data/server.json      # set "server" to "*" to reach it from other machines,
                              # and "FMS" to the address of the FMS
-  pwsh ./start-server.ps1    # then open http://<container address>/
+  pwsh ./start-server.ps1    # then open https://<container address>/
 
 To start it at boot, press Install service on /system, or see deploy/systemd/README.md.
 DONE

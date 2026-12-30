@@ -99,8 +99,8 @@ Under the service, Restart and Shut down work the same as with `start-server.ps1
 
 Menu: System > Server Config. Shows `data/server.json` and lets you change it.
 
-- **Settings** has a form for the settings the server knows: `server` (listen address), `FMS`,
-  `FMSConnect`, `stacklight` and `disabledModules`, each with a note on what it does and
+- **Settings** has a form for the settings the server knows: `server` (listen address), `https`,
+  `FMS`, `FMSConnect`, `stacklight` and `disabledModules`, each with a note on what it does and
   whether it applies now or after a restart. **JSON** edits the whole file as text, including
   settings the form has no field for, which are kept as they are.
 - **Save** checks the config first (valid JSON, host names, true/false, existing module names,

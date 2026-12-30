@@ -11,7 +11,7 @@ $(document).ready(() => {
     });
 
     // create the websocket
-    var url = "ws://"+window.location.hostname+":80/";
+    var url = (window.location.protocol === "https:" ? "wss://" : "ws://") + window.location.host + "/";
     var ws = new WebSocket(url);
 
     // event for inbound messages to append them
@@ -36,7 +36,6 @@ $(document).ready(() => {
   ws.onclose = function(e) {
     console.log('Socket is closed. Reconnect will be attempted in 1 second.', e.reason);
     setTimeout(function() {
-    var url = "ws://"+window.location.hostname+":81/";
     var ws = new WebSocket(url);
     }, 1000);
   };

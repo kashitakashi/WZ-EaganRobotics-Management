@@ -21,7 +21,14 @@ if(Test-Path -Path "./data/server.json"){
 }else {
     Write-Debug "Writing Server.JSON"
     Write-Host "server config file created update config to new settings"
-    '{"server":"localhost","FMS":"localhost","FMSConnect":true,"stacklight":false}'| Out-File -FilePath "./data/server.json" -Force
+    '{"server":"localhost","https":true,"FMS":"localhost","FMSConnect":true,"stacklight":false}'| Out-File -FilePath "./data/server.json" -Force
+    # Make the HTTPS certificate now, so server.crt can go on other devices before the first start.
+    # If this fails, the next start tries again and logs the reason.
+    . ./WZ-Https.ps1
+    try {
+        Get-WZCertificate 'localhost' | Out-Null
+        Write-Host "HTTPS certificate created in ./data/https"
+    } catch { Write-Host "HTTPS certificate not created: $($_.Exception.Message)" }
     exit 99 
 }
     Write-Debug "Getting loading Server Config"

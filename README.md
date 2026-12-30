@@ -25,7 +25,7 @@ You need:
 - PowerShell 7
 - Pode 2.x: `Install-Module Pode -MaximumVersion 2.99.99 -Scope CurrentUser`
 - git, for the update buttons on the Server Admin page
-- port 80 free, and permission to use it (on Linux, usually root)
+- ports 80 and 443 free, and permission to use them (on Linux, usually root)
 
 1. Clone the repo and start the server from its folder:
 
@@ -37,9 +37,10 @@ You need:
 
    `alpha` has the current modules; `main` is older and has no `start-server.ps1` yet.
 
-2. The first run creates `data/server.json` and stops. Edit it (see [Settings](#settings)).
+2. The first run creates `data/server.json` and an HTTPS certificate, and stops. Edit it (see [Settings](#settings)).
    Change `server` from `localhost`, or other devices will not be able to connect.
-3. Run `pwsh ./start-server.ps1` again and open `http://<server address>/`.
+3. Run `pwsh ./start-server.ps1` again and open `https://<server address>/`.
+   The browser warns about the certificate the first time (see [HTTPS](#https)).
 
 The home page has a tile for every page, and the top menu has the same links.
 
@@ -52,6 +53,7 @@ To start the server at boot on Linux, see [deploy/systemd/README.md](deploy/syst
 ```json
 {
     "server": "*",
+    "https": true,
     "FMS": "10.0.100.5",
     "FMSConnect": true,
     "stacklight": true
@@ -61,6 +63,7 @@ To start the server at boot on Linux, see [deploy/systemd/README.md](deploy/syst
 | Setting | Meaning |
 | --- | --- |
 | `server` | Address to listen on. `*` is every network interface; `localhost` is this computer only. |
+| `https` | `true` serves pages over HTTPS and redirects HTTP to it. See [HTTPS](#https). |
 | `FMS` | Address of the FMS computer. The server connects to `ws://<FMS>:8080/match_play/websocket`. |
 | `FMSConnect` | `false` starts the server without connecting to the FMS. |
 | `stacklight` | `true` lets match data drive the stack lights. Set the light addresses first. |
@@ -68,6 +71,25 @@ To start the server at boot on Linux, see [deploy/systemd/README.md](deploy/syst
 
 Everything in `data/` and `log/` belongs to this machine and is not in git. The other settings
 files there are written by the web pages, so you do not need to edit them by hand.
+
+## HTTPS
+
+The first run makes a self-signed certificate in `data/https/` and turns HTTPS on. The server then
+answers on port 443, and pages opened with `http://` are redirected to `https://`.
+
+- **Servers set up before HTTPS was added** stay on HTTP. Turn on **Use HTTPS** at
+  System > Server Config and restart. The certificate is made at that start.
+- **Browser warning:** nobody vouches for a self-signed certificate, so each browser warns once.
+  Continue past it, or install `data/https/server.crt` as a trusted root certificate on the device.
+  OBS browser sources show no warning page to continue past, so do this on the streaming computer.
+- **New certificate:** it lasts about 27 months and is replaced at the first start in its last 30 days. It
+  lists the server's names and IP addresses from when it was made. If those change, delete
+  `data/https` and restart. Devices then warn again.
+- **Still on HTTP**, because these cannot use a self-signed certificate: the E-stop API
+  (`/api/arena/estop`), FreeKiosk tablets registered by IP address, and calls the server makes to
+  itself. Files in `public/` (scripts, images, sounds) are also served on both.
+- Other programs that call this server's API need the `https://` address and must accept the certificate.
+- If the certificate cannot be made or read, the server starts on HTTP only and logs an error.
 
 ## Modules
 
