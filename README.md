@@ -79,6 +79,7 @@ Each folder in `module/` is a module. Turn them on or off at **System > Modules*
 | `arena` | Yes | Core arena pages, FMS match state, match sounds and audience displays |
 | `Game2026` | Yes | 2026 scoring, scorekeeper data, hub shift timing and the FMS message handler |
 | `Stacklight` | Yes | Addresses and manual control of the stack light controllers |
+| `DMX` | Yes | Colors, levels and scenes for DMX light fixtures, through an Ethernet-to-DMX node ([readme](module/DMX/readme.md)) |
 | `music` | Yes | Music control and automatic playlist changes through foobar2000 with Beefweb |
 | `StationDisplay` | Yes | Full-screen team number sign for each driver station ([readme](module/StationDisplay/readme.md)) |
 | `FreeKiosk` | Yes | Registers and controls FreeKiosk Android tablets ([readme](module/FreeKiosk/readme.md)) |
@@ -98,6 +99,7 @@ Keep `arena` and `Game2026` on for a 2026 event. The scoring pages, displays and
 | Field | Stack Lights | `/arena/stack` | Set each stack light relay on, blinking or off by hand |
 | Field | Stack Setup | `/api/arena/Stack/config` | Set the stack light controller addresses |
 | Field | Rules | `/arena/rules` | Add or replace a rule in this server's foul list |
+| Field | DMX Lights | `/dmx` | Set light colors and levels, run scenes and black out the lights |
 | Audio | Music | `/music` | Switch playlists, pick a crowd rally song or stop the music |
 | Audio | Game Audio | `/arena/Audiance/AudioPlayback` | Play match sounds on the sound computer |
 | Displays | Overlay | `/arena/Audiance/game` | Show the green-screen score bug for the stream |
@@ -197,6 +199,7 @@ the current view as a text file, with passwords and API keys hidden.
 | Music does not change | Check that Beefweb is reachable and every part has a playlist on **System > Player Setup**. |
 | No match sounds | Reload the Game Audio page and click it once. Reload it after every server restart too. |
 | Stack lights do not react | Test them on **Field > Stack Lights**. Check the addresses on **Field > Stack Setup** and that `stacklight` is `true`. |
+| DMX lights do not react | Read the status at the top of **Field > DMX Lights**, then see [its readme](module/DMX/readme.md#if-the-lights-do-not-react). |
 
 If none of that helps, look in **System > Server Logs**.
 

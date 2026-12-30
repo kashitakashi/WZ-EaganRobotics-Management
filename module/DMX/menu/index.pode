@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+$(Use-PodePartialView -Path 'shared/head' -Data @{ Title = 'DMX Lights' })
+    <link rel="stylesheet" href="/styles/dmx.css" />
+    <script src="/js/dmx.js" defer></script>
+</head>
+<body>
+$(Use-PodePartialView -Path 'shared/nav')
+<main class="page" id="mainview">
+    <div class="page-header">
+        <h1>DMX Lights</h1>
+        <p id="dmxStatus" class="dmx-status">Loading...</p>
+    </div>
+    <p class="sys-msg dmx-msg" id="dmxMsg" role="status"></p>
+
+    <div class="dmx-top">
+        <section class="card">
+            <h3>All lights</h3>
+            <div class="dmx-slider">
+                <label for="dmxMaster">Master</label>
+                <input type="range" id="dmxMaster" min="0" max="100" value="100" />
+                <output id="dmxMasterValue">100%</output>
+            </div>
+            <div class="toolbar dmx-swatches" id="dmxAll"></div>
+            <button type="button" class="btn btn-ghost dmx-blackout" id="dmxBlackout" aria-pressed="false">Blackout</button>
+        </section>
+
+        <section class="card">
+            <h3>Scenes</h3>
+            <div class="dmx-scenes" id="dmxScenes"></div>
+            <form class="dmx-scene-form" id="dmxSceneForm" autocomplete="off">
+                <div><label for="dmxSceneName">Save the current look as</label>
+                    <input type="text" id="dmxSceneName" maxlength="60" placeholder="Match start" required /></div>
+                <div><label for="dmxSceneFade">Fade, seconds</label>
+                    <input type="number" id="dmxSceneFade" min="0" max="60" step="0.1" value="1" /></div>
+                <button type="submit" class="btn">Save scene</button>
+            </form>
+        </section>
+    </div>
+
+    <section>
+        <div class="toolbar dmx-head">
+            <h3>Fixtures</h3>
+            <button type="button" class="btn" id="dmxAdd">Add fixture</button>
+        </div>
+        <div class="dmx-fixtures" id="dmxFixtures"></div>
+    </section>
+
+    <section class="card dmx-settings">
+        <h3>Ethernet-to-DMX node</h3>
+        <form class="form" id="dmxSettings" autocomplete="off">
+            <label class="mod-switch"><input type="checkbox" id="setEnabled" /><span class="track"></span><span>Send to the node</span></label>
+            <div class="form-row split">
+                <div><label for="setProtocol">Protocol</label>
+                    <select id="setProtocol"><option value="artnet">Art-Net</option><option value="sacn">sACN (E1.31)</option></select></div>
+                <div><label for="setAddress">Node IP address</label>
+                    <input type="text" id="setAddress" inputmode="decimal" placeholder="10.0.100.60" /></div>
+            </div>
+            <p class="note" id="setAddressNote"></p>
+            <div class="form-row split">
+                <div><label for="setUniverse">Universe of output 1</label>
+                    <input type="number" id="setUniverse" min="0" max="63992" value="0" /></div>
+                <div><label for="setScene">Scene when the server starts</label>
+                    <select id="setScene"></select></div>
+            </div>
+            <div class="form-row split" id="setPriorityRow">
+                <div><label for="setPriority">sACN priority (0 to 200)</label>
+                    <input type="number" id="setPriority" min="0" max="200" value="100" /></div>
+            </div>
+            <p class="note">This must match the universe set in the node. Output 2 uses the next universe, and so on up to output 8. Turning sending off does not turn the lights off: most nodes hold the last look.</p>
+            <div class="toolbar">
+                <button type="submit" class="btn">Save</button>
+                <button type="button" class="btn btn-ghost" id="setFind">Find nodes</button>
+            </div>
+        </form>
+        <div id="dmxNodes"></div>
+    </section>
+
+    <dialog class="sys-dialog dmx-dialog" id="fixDialog">
+        <form class="form" id="fixForm" autocomplete="off">
+            <h3 id="fixTitle">Add fixture</h3>
+            <div class="form-row"><label for="fixName">Name</label>
+                <input type="text" id="fixName" maxlength="60" placeholder="Red side wash" required /></div>
+            <div class="form-row split">
+                <div><label for="fixAddress">DMX address</label>
+                    <input type="number" id="fixAddress" min="1" max="512" required /></div>
+                <div><label for="fixOutput">Node output</label>
+                    <input type="number" id="fixOutput" min="1" max="8" value="1" required /></div>
+            </div>
+            <div class="form-row"><label for="fixType">Type</label><select id="fixType"></select></div>
+            <div class="form-row"><label for="fixChannels">Channels, in order</label>
+                <input type="text" id="fixChannels" required />
+                <p class="note" id="fixEnd"></p></div>
+            <p class="note">Copy the order from the channel table in the fixture's manual, for the mode it is set to. Names such as dimmer, red, green, blue, white, amber and uv get color controls. Any other name, such as strobe or pan, gets a slider.</p>
+            <p class="cfg-error" id="fixError" role="alert"></p>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="button" class="btn btn-danger" id="fixRemove">Remove</button>
+                <button type="button" class="btn btn-ghost" id="fixCancel">Cancel</button>
+                <button type="submit" class="btn">Save fixture</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="sys-dialog" id="askDialog">
+        <form method="dialog">
+            <h3 id="askTitle"></h3>
+            <p id="askText"></p>
+            <div class="toolbar sys-dialog-buttons">
+                <button type="submit" class="btn btn-ghost" value="cancel">Cancel</button>
+                <button type="submit" class="btn btn-danger" value="ok" id="askOk"></button>
+            </div>
+        </form>
+    </dialog>
+</main>
+</body>
+</html>

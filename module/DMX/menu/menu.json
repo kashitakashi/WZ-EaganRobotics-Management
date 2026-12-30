@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Field", "order": 40, "label": "DMX Lights", "href": "/dmx",
+          "description": "Colors, levels, scenes and blackout for the DMX light fixtures" }
+    ]
+}

@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 35,
+    "description": "Controls DMX light fixtures through an Ethernet-to-DMX node (Art-Net or sACN)"
+}

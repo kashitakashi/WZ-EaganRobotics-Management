@@ -1,0 +1,54 @@
+/* DMX module page (/dmx). Shared parts come from site.css. */
+.dmx-msg:empty { display: none; }
+.dmx-msg { position: sticky; top: var(--nav-h); z-index: 50; margin: 0 0 1rem; padding: .5rem 0; background: var(--bg); }
+.page-header .dmx-status { padding: .2rem .75rem; border-radius: 999px; font-size: .9rem; font-weight: 600; background: var(--surface-2); }
+.page-header .dmx-status.on { background: rgba(22, 163, 74, .2); color: #4ade80; }
+.page-header .dmx-status.warn { background: rgba(251, 191, 36, .15); color: #fbbf24; }
+.page-header .dmx-status.bad { background: rgba(220, 38, 38, .2); color: #f87171; }
+
+.dmx-top > *, .dmx-fixture { min-width: 0; }
+.dmx-top { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; margin-bottom: 1.5rem; align-items: start; }
+.dmx-head { justify-content: space-between; margin-bottom: .75rem; }
+.dmx-head h3 { margin: 0; }
+
+.dmx-slider { display: grid; grid-template-columns: 6.5rem 1fr 3rem; gap: .75rem; align-items: center; min-height: 40px; }
+.dmx-slider label { overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.dmx-slider output { text-align: right; font-variant-numeric: tabular-nums; }
+.dmx-slider input { accent-color: var(--accent); min-height: 32px; }
+
+.dmx-swatches { margin: .75rem 0; }
+.dmx-swatches button { flex: 1 1 4.5rem; min-width: 0; padding: 0 .5rem; background: var(--surface-2); color: var(--text); border-bottom: 5px solid var(--c); }
+.dmx-swatches button:hover { background: var(--border); }
+.dmx-blackout { width: 100%; }
+.dmx-blackout[aria-pressed="true"] { background: var(--red); color: #fff; }
+
+.dmx-scenes { display: grid; gap: .5rem; margin-bottom: 1rem; }
+.dmx-scene { display: flex; gap: .4rem; }
+.dmx-scene .btn:first-child { flex: 1; min-width: 0; justify-content: flex-start; text-align: left; }
+.dmx-scene small { margin-left: auto; padding-left: .75rem; font-weight: 500; white-space: nowrap; }
+.dmx-scene-form { display: grid; grid-template-columns: 1fr 7.5rem auto; gap: .6rem; align-items: end; }
+.dmx-scene-form > div { display: grid; gap: .35rem; }
+
+.dmx-fixtures { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; margin-bottom: 1.5rem; }
+.dmx-fixture header { display: flex; gap: .75rem; align-items: center; margin-bottom: .5rem; }
+.dmx-fixture header > div { flex: 1; min-width: 0; }
+.dmx-fixture strong { display: block; font-size: 1.05rem; overflow-wrap: anywhere; }
+.dmx-fixture input[type="color"] { width: 56px; height: 44px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); cursor: pointer; }
+
+.dmx-settings .form { margin-bottom: 1rem; }
+.dmx-settings .note { margin: 0; }
+.dmx-dialog { width: min(32rem, calc(100vw - 2rem)); }
+.dmx-dialog .note { margin: 0; }
+#dmxNodes { overflow-x: auto; }
+#fixRemove { margin-right: auto; }
+
+@media (max-width: 900px) { .dmx-top { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .page-header { flex-wrap: wrap; }
+  .dmx-fixtures { grid-template-columns: 1fr; }
+  .dmx-scene { flex-wrap: wrap; }
+  .dmx-scene .btn { flex: 1; }
+  .dmx-scene .btn:first-child { flex-basis: 100%; }
+  .dmx-scene-form { grid-template-columns: 1fr 1fr; }
+  .dmx-scene-form > div:first-child, .dmx-scene-form button { grid-column: 1 / -1; }
+}
