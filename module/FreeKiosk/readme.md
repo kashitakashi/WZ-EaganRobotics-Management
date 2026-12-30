@@ -46,6 +46,12 @@ curl -X POST http://SERVER/api/kiosk/<id>/command -H "Content-Type: application/
      -d '{"action":"url","url":"http://SERVER/arena/station/R1?kiosk"}'
 ```
 
+## HTTPS
+
+FreeKiosk does not open pages with the server's self-signed certificate, so tablets stay on
+HTTP. The server allows that for registered tablets only, by IP address: register a tablet by
+its IP address, not a host name, and use `http://` addresses for its pages.
+
 ## Storage
 
 Kiosks are saved in `./data/freekiosk.json` (gitignored). API keys stay in that file:

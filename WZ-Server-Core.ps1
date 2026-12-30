@@ -30,7 +30,7 @@
         } catch { }
     }
 
-    # attach to port 80 for http
+    # attach to port 80 for http, and port 443 for https
     # data/server.json is read again here, not only in server.ps1, so a reload in place
     # (Restart on /system without start-server.ps1) uses what the Server Config page saved.
     try {
@@ -40,12 +40,56 @@
     } catch { Write-Host "data/server.json could not be read again, keeping the settings from startup: $_" }
     Add-PodeEndpoint -Address $podeServer -Port 80 -Protocol Http
     Add-PodeEndpoint -Address $podeServer -Port 80 -Protocol Ws
+    # A certificate problem must not keep the server down, so without one it stays on HTTP.
+    $wzHttps = $null
+    $wzHttpsError = ''
+    if ($serverSettings.https -eq $true) {
+        try {
+            . ./WZ-Https.ps1
+            $wzHttps = Get-WZCertificate $podeServer
+            Add-PodeEndpoint -Address $podeServer -Port 443 -Protocol Https -X509Certificate $wzHttps.Certificate
+            Add-PodeEndpoint -Address $podeServer -Port 443 -Protocol Wss -X509Certificate $wzHttps.Certificate
+        } catch {
+            $wzHttps = $null
+            $wzHttpsError = $_.Exception.Message
+        }
+    }
 
     Set-PodeViewEngine -Type Pode
     # Logging: Pode's error log, server messages (Write-WZLog below) and web requests go to
     # ./log as JSON lines, shown on /system/logs. See WZ-Logging.ps1.
     . ./WZ-Logging.ps1
     Initialize-WZLogging
+    if ($wzHttpsError) { Write-WZLog "HTTPS is off, the certificate could not be used: $wzHttpsError" -Level Error -Source 'https' }
+    if ($wzHttps) {
+        if ($wzHttps.Created) { Write-WZLog 'New self-signed certificate made in data/https' -Source 'https' }
+        if ($wzHttps.Missing) {
+            Write-WZLog "The certificate does not cover $($wzHttps.Missing -join ', '). To make a new one, delete data/https and restart." -Level Warning -Source 'https'
+        }
+        # Send HTTP to HTTPS. 307 keeps the method and body, and browsers do not remember it,
+        # so turning HTTPS off again works.
+        Add-PodeMiddleware -Name 'WZHttpsRedirect' -ScriptBlock {
+            if ($WebEvent.Endpoint.Protocol -ne 'http') { return $true }
+            foreach ($p in $using:WZHttpPaths) {
+                if ($WebEvent.Path -eq $p -or $WebEvent.Path.StartsWith("$p/", [StringComparison]::OrdinalIgnoreCase)) { return $true }
+            }
+            # This server calls its own API over HTTP, e.g. to change the music when a match starts.
+            $handler = $WebEvent.Request.Handler
+            if ($WebEvent.Method -notin @('get', 'head') -and
+                $handler.RemoteEndPoint.Address.Equals($handler.LocalEndPoint.Address)) { return $true }
+            # FreeKiosk tablets cannot open a page with a self-signed certificate.
+            if (Test-Path './data/freekiosk.json') {
+                $from = $handler.RemoteEndPoint.Address
+                if ($from.IsIPv4MappedToIPv6) { $from = $from.MapToIPv4() }
+                try { $kiosks = (Get-Content './data/freekiosk.json' -Raw | ConvertFrom-Json).kiosks } catch { $kiosks = @() }
+                foreach ($k in $kiosks) { if (([string]$k.host).Trim('[', ']') -eq $from.ToString()) { return $true } }
+            }
+            $url = $WebEvent.Request.Url
+            Set-PodeHeader -Name 'Location' -Value "https://$($url.Host)$($url.PathAndQuery)"
+            Set-PodeResponseStatus -Code 307 -NoErrorPage
+            return $false
+        }
+    }
     Write-Debug "init Pode State and Lock Tables"
     #init the podestate and lock table
     Restore-PodeState -Path "./data/state.json"
@@ -114,7 +158,7 @@
         }
     }
 
-    Write-WZLog "Server starting on $($podeServer):80, Pode $((Get-Module Pode).Version), modules: $(@($wzModules.Name) -join ', ')" -Source 'server'
+    Write-WZLog "Server starting on $($podeServer):80$(if ($wzHttps) { ' and :443 (HTTPS)' }), Pode $((Get-Module Pode).Version), modules: $(@($wzModules.Name) -join ', ')" -Source 'server'
 
     $WSURL = "ws://" + $FMSAddress +":8080/match_play/websocket"
     if($serverSettings.FMSConnect){

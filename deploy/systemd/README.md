@@ -66,7 +66,8 @@ Run as root inside the container.
    Check where pwsh is with `command -v pwsh`. The unit expects `/usr/bin/pwsh` (the
    Microsoft apt package). If yours is elsewhere, change the `ExecStart=` path.
 
-2. Create the config. The first run writes `data/server.json` and exits:
+2. Create the config. The first run writes `data/server.json` and the HTTPS certificate
+   (`data/https`), and exits:
 
    ```
    cd /root/WZ-EaganRobotics-Management

@@ -29,17 +29,20 @@
         });
     }
 
+    // Tablets get plain HTTP addresses: FreeKiosk does not open a page with a self-signed
+    // certificate, and the server lets registered tablets stay on HTTP.
+    var kioskOrigin = window.location.origin.replace(/^https:/, 'http:');
+
     // Links to this server's own display pages, for the URL boxes.
     function fillPages() {
         var list = el('fkPages');
         if (!list) { return; }
-        var origin = window.location.origin;
         var pages = ['/arena/final', '/arena/Audiance/game', '/arena/Announcer', '/arena/scorekeeper',
             '/arena/station/R1', '/arena/station/R2', '/arena/station/R3',
             '/arena/station/B1', '/arena/station/B2', '/arena/station/B3', '/'];
         pages.forEach(function (p) {
             var o = document.createElement('option');
-            o.value = origin + p;
+            o.value = kioskOrigin + p;
             list.appendChild(o);
         });
     }
@@ -47,7 +50,7 @@
     var STATIONS = [['R1', 'Red 1'], ['R2', 'Red 2'], ['R3', 'Red 3'], ['B1', 'Blue 1'], ['B2', 'Blue 2'], ['B3', 'Blue 3']];
 
     function stationUrl(code, small) {
-        return window.location.origin + '/arena/station/' + code + (small ? '?small=1' : '');
+        return kioskOrigin + '/arena/station/' + code + (small ? '?small=1' : '');
     }
 
     // Red 1-3 / Blue 1-3 buttons that put a station's sign page in a URL box and,

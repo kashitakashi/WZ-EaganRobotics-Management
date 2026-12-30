@@ -17,7 +17,9 @@ $SysConfigMask = '********'
 #   applies  restart (read when the server starts) | live (read again while running)
 $SysConfigFields = @(
     [ordered]@{ key = 'server'; label = 'Web server address'; type = 'string'; required = $true; applies = 'restart'
-        help = 'Address this server listens on, port 80. Use * to listen on every network card, or one of this machine''s IP addresses.' }
+        help = 'Address this server listens on, ports 80 and 443. Use * to listen on every network card, or one of this machine''s IP addresses.' }
+    [ordered]@{ key = 'https'; label = 'Use HTTPS'; type = 'bool'; required = $false; applies = 'restart'
+        help = 'Serve pages over HTTPS on port 443 with a self-signed certificate, and send HTTP visitors there. Browsers show a warning until the certificate is trusted.' }
     [ordered]@{ key = 'FMS'; label = 'FMS address'; type = 'string'; required = $true; applies = 'restart'
         help = 'Host name or IP address of the Cheesy/Freezy Arena FMS. The server connects to ws://<address>:8080/match_play/websocket.' }
     [ordered]@{ key = 'FMSConnect'; label = 'Connect to the FMS'; type = 'bool'; required = $false; applies = 'restart'

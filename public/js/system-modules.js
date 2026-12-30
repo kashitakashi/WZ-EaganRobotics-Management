@@ -122,7 +122,7 @@
                     say('Server is back up, reloading the page...', false);
                     window.location.reload();
                 } else if (Date.now() - started > 90000) {
-                    say('The server has not come back after 90 s. Check the server console.', true);
+                    say('The server has not come back after 90 s. Check the server console. If HTTPS was just turned on or off, open this page again at its new address.', true);
                     setBusy(false);
                 } else {
                     setTimeout(poll, 1500);

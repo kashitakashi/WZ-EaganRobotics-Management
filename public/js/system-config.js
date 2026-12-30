@@ -395,11 +395,26 @@
             try { return JSON.parse(info.text).server; } catch (e) { return ''; }
         })() : '';
         var altUrl = '';
+        var host = window.location.hostname;
         if (addr && ['*', '+', '0.0.0.0', '::'].indexOf(addr) === -1 && addr !== window.location.hostname) {
-            altUrl = 'http://' + addr + '/system/config';
+            host = addr;
+            altUrl = window.location.protocol + '//' + host + '/system/config';
+        }
+        // Turning HTTPS on or off moves this page. It cannot see the server at the new address,
+        // because the browser blocks a certificate nobody has accepted yet.
+        var newProtocol = '';
+        if (info && info.pending && info.pending.indexOf('https') !== -1) {
+            var wanted = '';
+            try { wanted = JSON.parse(info.text).https === true ? 'https:' : 'http:'; } catch (e) { }
+            if (wanted && wanted !== window.location.protocol) {
+                newProtocol = wanted;
+                altUrl = newProtocol + '//' + host + '/system/config';
+            }
         }
         el('cfgAddrWarn').hidden = !altUrl;
-        el('cfgAddrWarn').textContent = altUrl ? 'The server will listen on ' + addr + ' after the restart. If this page stops answering, open ' + altUrl + '.' : '';
+        el('cfgAddrWarn').textContent = !altUrl ? '' :
+            newProtocol ? 'This page moves to ' + altUrl + '.' + (newProtocol === 'https:' ? ' The browser will warn about the certificate the first time.' : '') :
+            'The server will listen on ' + addr + ' after the restart. If this page stops answering, open ' + altUrl + '.';
         dlg.addEventListener('close', function onClose() {
             dlg.removeEventListener('close', onClose);
             if (dlg.returnValue !== 'ok') { return; }
@@ -409,6 +424,11 @@
                     if (!r.success && !r.offline) {
                         say(r.error || 'Restart failed', true);
                         setBusy(false);
+                        return;
+                    }
+                    if (newProtocol) {
+                        say('Restarting. Opening ' + altUrl + ' in 20 seconds...', false);
+                        setTimeout(function () { window.location.href = altUrl; }, 20000);
                         return;
                     }
                     say((r.message || 'Restarting') + '...', false);
