@@ -1,0 +1,5 @@
+{
+    "server": "http://172.16.20.6",
+    "key": "copy this from data/estop.json on the management server",
+    "device": "red"
+}

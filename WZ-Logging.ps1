@@ -85,7 +85,7 @@ function Get-WZLogFiles {
     return @($out | Sort-Object Date, Name -Descending)
 }
 
-# Values that must never be shown: the Beefweb password and FreeKiosk API keys, read from
+# Values that must never be shown: the Beefweb password, FreeKiosk API keys, E-stop key and field Pi keys, read from
 # the data files that hold them, so a log line that happens to contain one is masked.
 function Get-WZLogSecrets {
     $secrets = [System.Collections.Generic.List[string]]::new()
@@ -102,6 +102,18 @@ function Get-WZLogSecrets {
         try {
             $fk = Get-Content './data/freekiosk.json' -Raw | ConvertFrom-Json
             foreach ($k in @($fk.kiosks)) { if ($k.apiKey) { $secrets.Add([string]$k.apiKey) } }
+        } catch { }
+    }
+    if (Test-Path './data/estop.json') {
+        try {
+            $es = Get-Content './data/estop.json' -Raw | ConvertFrom-Json
+            if ($es.key) { $secrets.Add([string]$es.key) }
+        } catch { }
+    }
+    if (Test-Path './data/fieldpis.json') {
+        try {
+            $fp = Get-Content './data/fieldpis.json' -Raw | ConvertFrom-Json
+            foreach ($p in @($fp.pis)) { if ($p.key) { $secrets.Add([string]$p.key) } }
         } catch { }
     }
     # longest first, so a secret that contains another is masked whole

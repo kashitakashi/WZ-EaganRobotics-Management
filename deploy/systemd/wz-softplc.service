@@ -1,0 +1,22 @@
+# systemd unit for the software PLC (module/EStop/soft-plc.ps1), which passes the E-stops
+# held by the management server to Cheesy Arena Lite v2.
+# Install steps: module/EStop/readme.md. Change WorkingDirectory= and ExecStart= if the repo
+# or pwsh is somewhere else.
+[Unit]
+Description=WZ Eagan Robotics software PLC for Cheesy Arena Lite
+Wants=network-online.target
+After=network-online.target
+# never give up: while this is down, Lite keeps the last stops it read
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/WZ-EaganRobotics-Management
+Environment=HOME=/root
+ExecStart=/usr/bin/pwsh -NoProfile -NonInteractive -File /root/WZ-EaganRobotics-Management/module/EStop/soft-plc.ps1
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

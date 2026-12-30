@@ -1,0 +1,22 @@
+# Installed by install-services.sh, which sets WorkingDirectory to where the repo is.
+
+[Unit]
+Description=RPi Network GPIO Stop Buttons
+Wants=network-online.target
+After=network-online.target
+# Never give up. This service does not depend on ledout.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/pi/rpi-networkgpio/estop
+ExecStart=/usr/bin/python3 main.py
+
+# The server counts the buttons as pressed after 2 seconds of silence, so come back fast
+Restart=always
+RestartSec=1
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

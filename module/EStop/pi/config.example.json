@@ -1,0 +1,13 @@
+{
+    "server": "http://172.16.20.6",
+    "key": "copy this from data/estop.json on the management server",
+    "device": "red",
+    "buttons": [
+        { "pin": 17, "target": "R1", "type": "estop" },
+        { "pin": 27, "target": "R1", "type": "astop" },
+        { "pin": 22, "target": "R2", "type": "estop" },
+        { "pin": 23, "target": "R2", "type": "astop" },
+        { "pin": 24, "target": "R3", "type": "estop" },
+        { "pin": 25, "target": "R3", "type": "astop" }
+    ]
+}

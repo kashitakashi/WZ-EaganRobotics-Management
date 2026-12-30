@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Field", "order": 5, "label": "E-Stops", "href": "/arena/estop",
+          "description": "Press and clear software E-stops, and check the software PLC" }
+    ]
+}

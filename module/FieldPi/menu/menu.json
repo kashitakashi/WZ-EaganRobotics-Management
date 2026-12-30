@@ -1,0 +1,6 @@
+{
+    "items": [
+        { "section": "Field", "order": 25, "label": "Field Pis", "href": "/fieldpi", "tile": "tool",
+          "description": "Assign GPIO pins on the Raspberry Pis to lights, stop buttons and sensors" }
+    ]
+}

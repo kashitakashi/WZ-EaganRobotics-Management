@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 35,
+    "description": "Software E-stops and A-stops as arena state, passed to Cheesy Arena Lite v2 by a software PLC (soft-plc.ps1)"
+}

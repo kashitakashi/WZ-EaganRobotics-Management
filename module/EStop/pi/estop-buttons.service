@@ -1,0 +1,16 @@
+# systemd unit for estop_buttons.py on the Raspberry Pi. Install steps: readme.md here.
+[Unit]
+Description=WZ Eagan Robotics stop buttons
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/estop-buttons
+ExecStart=/usr/bin/python3 -u /opt/estop-buttons/estop_buttons.py
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target

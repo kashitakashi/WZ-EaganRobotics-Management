@@ -1,0 +1,5 @@
+{
+    "enabled": true,
+    "order": 36,
+    "description": "Choose what each GPIO pin does on the field Raspberry Pis (rpi-networkgpio): lights, stop buttons and score sensors"
+}
