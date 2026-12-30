@@ -1,120 +1,32 @@
-    function sendscore (ELT){
+// Stack Lights page (/arena/stack): each button sets one relay on a stack light controller
+// through POST /api/arena/Stack/test (module/Stacklight/api/TestLights.ps1).
+// The score matrix on the page is filled by scorekeeper.js.
 
-    // Creating a XHR object
-    let xhr = new XMLHttpRequest();
-    let url = "/api/arena/scorekeeper";
-
-    // open a connection
-    xhr.open("POST", url, true);
-
-    // Set the request header i.e. which type of content you are sending
-    xhr.setRequestHeader("Content-Type", "application/json");
-
-
-    // Converting JSON data to string
-
-        var data = JSON.stringify({ "element": ELT });
-        
-
-    
-
-    // Sending data with the request
-    xhr.send(data);
-}    function sendpointred (ELT){
-
-    // Creating a XHR object
-    let xhr = new XMLHttpRequest();
-    
-
-      let url = "/api/arena/points/red/1";
-    
-    // open a connection
-    xhr.open("POST", url, true);
-    // Set the request header i.e. which type of content you are sending
-    xhr.setRequestHeader("Content-Type", "application/json");
-    // Converting JSON data to string
-        var data = JSON.stringify({ "element": ELT });
-    // Sending data with the request
-    xhr.send(data);
-}function sendpointblue (ELT){
-
-    // Creating a XHR object
-    let xhr = new XMLHttpRequest();
-
-      let url = "/api/arena/points/blue/1";
-    // open a connection
-    xhr.open("POST", url, true);
-    // Set the request header i.e. which type of content you are sending
-    xhr.setRequestHeader("Content-Type", "application/json");
-    // Converting JSON data to string
-        var data = JSON.stringify({ "element": ELT });
-    // Sending data with the request
-    xhr.send(data);
-}
-function PlaySound (ELT){
-
-    // Creating a XHR object
-    let xhr = new XMLHttpRequest();
-    let url = "/api/arena/test/playSound";
-    var SoundPayload = ELT +".wav"
-
-    // open a connection
-    xhr.open("POST", url, true);
-
-    // Set the request header i.e. which type of content you are sending
-    xhr.setRequestHeader("Content-Type", "application/json");
-
-
-    // Converting JSON data to string
-
-        var data = JSON.stringify({ "sound": SoundPayload });
-        
-
-    
-
-    // Sending data with the request
-    xhr.send(data);
-}function TestMode (ELT){
-
-    // Creating a XHR object
-    let xhr = new XMLHttpRequest();
-    let url = "/api/arena/test";
-
-    // open a connection
-    xhr.open("POST", url, true);
-
-    // Set the request header i.e. which type of content you are sending
-    xhr.setRequestHeader("Content-Type", "application/json");
-
-
-    // Converting JSON data to string
-
-        var data = JSON.stringify({ "value": ELT });
-        
-
-    
-
-    // Sending data with the request
-    xhr.send(data);
-}
-
-var getJSON = function(url, callback) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
-    xhr.responseType = 'json';
-    xhr.onload = function() {
-      var status = xhr.status;
-      if (status === 200) {
-        callback(null, xhr.response);
-      } else {
-        callback(status, xhr.response);
-      }
+// Button ids are <stack>p<relay><state>, e.g. Bluep1on, redp3Blink, centerp8off.
+async function setstack(id) {
+    const msg = document.getElementById('stackMsg');
+    const say = (text, isError) => {
+        msg.textContent = text;
+        msg.classList.toggle('error', isError);
+        msg.classList.toggle('ok', !isError);
     };
-    xhr.send();
-    updateTagFromJson(); 
-};
+    const match = /^(blue|red|center)p([1-8])(on|blink|off)$/i.exec(id);
+    if (!match) { say('Unknown button ' + id, true); return; }
 
-
-// 4. Run immediately, then every 1000ms (1 seconds)
-updateTagFromJson(); 
-setInterval(updateTagFromJson, 1000);
+    const button = document.getElementById(id);
+    button.disabled = true;
+    try {
+        const res = await fetch('/api/arena/Stack/test', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ stack: match[1].toLowerCase(), relay: Number(match[2]), state: match[3].toLowerCase() })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) say(data.message, false);
+        else say(data.error || ('Could not set the light (' + res.status + ')'), true);
+    } catch (e) {
+        say('Could not reach the server: ' + e.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
