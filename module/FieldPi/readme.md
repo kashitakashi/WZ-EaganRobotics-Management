@@ -17,7 +17,7 @@ and type the key it prints.
 
 About the install:
 
-- The server copies the files in `pi/` to `/opt/rpi-networkgpio` on the Pi. No pins are assigned at first, because
+- The server downloads the newest rpi-networkgpio from GitHub and copies it to `/opt/rpi-networkgpio` on the Pi. No pins are assigned at first, because
   driving a pin that has a button on it can damage the Pi.
 - If the Pi already runs `ledout`, `sensorin`, `estop` or `estop-buttons` from another folder, the page asks before it
   replaces them. Lights and sensors then start with the standard pins; stop buttons have to be assigned again. The old
@@ -25,13 +25,21 @@ About the install:
 - It keeps going on the Pi if the connection drops. Its log is `/var/log/fieldpi-install.log` there.
 - It does not update a Pi that already has the services.
 
-About the SSH login:
+## Where the Pi programs come from
 
-- The user needs sudo rights, to install and because only root can read the key. The password is not saved or logged.
-- The page sends it to this server over plain HTTP, so only do this on the field network.
-- The server must run on Linux with `openssh-client` installed, and SSH must be on at port 22 on the Pi.
-- The first login trusts the Pi's SSH host key and keeps it in `data/fieldpi_known_hosts`. If the key
-  changes later, for example after a new SD card, the page asks before it sends the password.
+`source.json` names the repo and branch. The server fetches it before each install and keeps a clone in
+`data/rpi-networkgpio.git`. If that fails it uses the version it downloaded last, or else the copy in `pi/`, and the page
+says so.
+
+While that repo is private, the server needs a deploy key to read it:
+
+1. On **Field > Field Pis**, under **GitHub access**, press **Create deploy key** and then **Copy key**.
+2. Open **Add it on GitHub**, paste the key, leave "Allow write access" off and save. You need admin rights on the repo.
+3. Press **Test access**.
+
+The private half stays on the server in `data/fieldpi_deploy_key`. To replace the key, delete that file and its `.pub`, create
+a new one and remove the old one on GitHub. A public repo needs none of this. The server must be able to reach github.com on
+port 22 for the deploy key to work.
 
 ## Change pins
 
@@ -56,6 +64,9 @@ Everything that changes something needs the `X-EStop-Key` header.
 | `POST /api/fieldpi/register` | Adds a Pi, after checking that it answers. Takes `name`, `host`, `port` and either `key` or `user` and `password`. 202 if it started an install |
 | `GET /api/fieldpi/install` | State of the newest install: `none`, `running`, `ok` or `failed` |
 | `POST /api/fieldpi/:id/remove` | Removes it from the list |
+| `GET /api/fieldpi/source` | The repo and this server's public deploy key |
+| `POST /api/fieldpi/source/key` | Makes the deploy key if there is none |
+| `POST /api/fieldpi/source/test` | Checks that the server can read the repo |
 | `GET /api/fieldpi/:id/pins` | Pins, jobs, service state and the last change's result |
 | `POST /api/fieldpi/:id/pins` | Applies pins. 409 if a match is on (repeat with `"force": true`), or someone else changed them |
 | `POST /api/fieldpi/:id/restart` | Restarts one service |

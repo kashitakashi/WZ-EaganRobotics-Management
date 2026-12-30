@@ -129,24 +129,26 @@ function Get-FPKeyOverSsh {
     finally { Exit-PodeLockable -Name 'FieldPiLogin' }
 }
 
-# Copies the files in pi/ to the Pi and installs them. Takes minutes if the Pi has to download
-# packages. Returns @{ key } or @{ error; detail }.
+# Gets the newest programs (see FieldPi-Package.ps1), copies them to the Pi and installs them. Takes
+# minutes if the Pi has to download packages. Returns @{ key; version; note } or @{ error; detail; note }.
 function Install-FPServices {
     param([string]$Address, [string]$User, [string]$Password)
-    $tar = Join-Path ([System.IO.Path]::GetTempPath()) "fieldpi-$([guid]::NewGuid().ToString('N')).tgz"
+    $temp = Join-Path ([System.IO.Path]::GetTempPath()) "fieldpi-$([guid]::NewGuid().ToString('N'))"
     try {
-        tar -czf $tar -C ./module/FieldPi pi-install.sh pi
+        $null = New-Item -ItemType Directory -Path $temp -ErrorAction Stop
+        $package = Export-FPPackage -Folder "$temp/pi"
+        tar -czf "$temp/pi.tgz" -C ./module/FieldPi pi-install.sh -C $temp pi
         if ($LASTEXITCODE -ne 0) { return @{ error = 'This server could not pack the files for the Pi' } }
-        $payload = [System.IO.File]::ReadAllBytes($tar)
+        $payload = [System.IO.File]::ReadAllBytes("$temp/pi.tgz")
     }
-    finally { Remove-Item $tar -Force -ErrorAction Ignore }
+    finally { Remove-Item $temp -Recurse -Force -ErrorAction Ignore }
 
     $run = Invoke-FPSsh -Address $Address -User $User -Password $Password -Script $FPInstallScript -Payload $payload -TimeoutSec 1200
     if ($run.error) {
         return @{ error = "$($run.error). The install may still be running on the Pi. Wait a few minutes, then add it again." }
     }
     $key = Get-FPKeyFromOutput $run.out
-    if ($run.exit -eq 0 -and $key) { return @{ key = $key } }
+    if ($run.exit -eq 0 -and $key) { return @{ key = $key; version = $package.version; note = $package.note } }
     switch ($run.exit) {
         11 { return @{ error = 'Logged in, but this user needs sudo rights on the Pi to install the services' } }
         12 { return @{ error = 'Could not copy the files to the Pi. Its SD card may be full or read-only.' } }
@@ -155,5 +157,6 @@ function Install-FPServices {
     return @{
         error  = 'The install failed on the Pi. A first install usually needs internet access there, to download Python packages. The full log is /var/log/fieldpi-install.log on the Pi.'
         detail = ([string]$run.out).Trim()
+        note   = $package.note
     }
 }

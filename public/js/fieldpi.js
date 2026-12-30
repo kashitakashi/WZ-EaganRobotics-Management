@@ -305,8 +305,9 @@
     function followInstall(misses) {
         return api('GET', '/install').then(function (r) {
             var state = r.success ? r.install.state : '';
+            if (r.success && r.install.note) { el('fpInstallNote').textContent = r.install.note; }
             if (state === 'ok') {
-                say('Installed and running on ' + r.install.host + '. Choose its pins below. The button service starts once a pin has a button.');
+                say('Installed version ' + r.install.version + ' on ' + r.install.host + '. Choose its pins below. The button service starts once a pin has a button.');
                 return loadList(r.install.id);
             }
             if (state === 'failed') {
@@ -336,6 +337,7 @@
         }
         el('fpAddBtn').disabled = true;
         el('fpInstallLog').hidden = true;
+        el('fpInstallNote').textContent = '';
         addPi(body).then(function (r) {
             el('fpAddBtn').disabled = false;
             if (!r.success) { say(r.error, true); return; }
@@ -348,6 +350,46 @@
     });
     showHow();
     el('fpKeyNote').textContent = getKey() ? '' : 'Changes need the E-stop key. Save it on the E-Stops page (Field menu) in this browser first.';
+    function saySource(text, isError) {
+        el('fpSourceMsg').textContent = text;
+        el('fpSourceMsg').className = 'fk-msg' + (text ? (isError ? ' error' : ' ok') : '');
+    }
+    function showDeployKey(key) {
+        el('fpPublic').value = key;
+        el('fpDeploy').hidden = el('fpCopyKey').hidden = !key;
+        el('fpMakeKey').hidden = !!key;
+    }
+    el('fpMakeKey').addEventListener('click', function () {
+        api('POST', '/source/key', {}).then(function (r) {
+            if (!r.success) { saySource(r.error, true); return; }
+            showDeployKey(r.publicKey);
+            saySource('Created. Copy it and add it on GitHub, then test access.');
+        });
+    });
+    el('fpCopyKey').addEventListener('click', function () {
+        // navigator.clipboard only exists on https pages, and this server is plain http
+        el('fpPublic').select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        saySource(ok ? 'Copied' : 'Could not copy. Select the key and copy it yourself.', !ok);
+    });
+    el('fpTestSource').addEventListener('click', function () {
+        saySource('Checking...');
+        el('fpTestSource').disabled = true;
+        api('POST', '/source/test', {}).then(function (r) {
+            el('fpTestSource').disabled = false;
+            saySource(r.success ? 'This server can read the repo' : r.error, !r.success);
+        });
+    });
+    api('GET', '/source').then(function (r) {
+        if (!r.success || !r.repo) { return; }    // only GitHub has deploy keys
+        el('fpRepo').textContent = r.repo;
+        el('fpRepo').href = 'https://github.com/' + r.repo;
+        el('fpAddKey').href = 'https://github.com/' + r.repo + '/settings/keys/new';
+        showDeployKey(r.publicKey);
+        el('fpSourceCard').hidden = false;
+    });
+
     loadList().then(function () {
         return api('GET', '/install').then(function (r) { if (r.success && r.install.state === 'running') { installing(); } });
     });

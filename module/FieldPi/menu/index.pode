@@ -12,6 +12,7 @@ $(Use-PodePartialView -Path 'shared/nav')
         <p>Choose what each GPIO pin does</p>
     </div>
     <p class="fk-msg" id="fpMsg" role="status"></p>
+    <p class="note" id="fpInstallNote"></p>
     <pre class="fp-log" id="fpInstallLog" hidden></pre>
 
     <div class="card fk-section" id="fpPickCard" hidden>
@@ -73,6 +74,22 @@ $(Use-PodePartialView -Path 'shared/nav')
             <div class="toolbar"><input type="submit" value="Add Pi" id="fpAddBtn" /></div>
             <p class="note" id="fpHowNote"></p>
         </form>
+    </div>
+
+    <div class="card fk-section" id="fpSourceCard" hidden>
+        <h3>GitHub access</h3>
+        <p class="note">New Pis get the newest programs from <a id="fpRepo" target="_blank" rel="noopener"></a>. A private repo needs a deploy key.</p>
+        <div class="form" id="fpDeploy" hidden>
+            <label for="fpPublic">This server's public deploy key</label>
+            <textarea id="fpPublic" rows="3" readonly spellcheck="false"></textarea>
+            <p class="note"><a id="fpAddKey" target="_blank" rel="noopener">Add it on GitHub</a> as a new deploy key and leave "Allow write access" off.</p>
+        </div>
+        <div class="toolbar">
+            <button type="button" id="fpMakeKey">Create deploy key</button>
+            <button type="button" id="fpCopyKey" hidden>Copy key</button>
+            <button type="button" class="btn-ghost" id="fpTestSource">Test access</button>
+        </div>
+        <p class="fk-msg" id="fpSourceMsg" role="status"></p>
     </div>
 
     <p class="note" id="fpKeyNote"></p>
