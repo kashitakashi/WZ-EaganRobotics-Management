@@ -1,0 +1,19 @@
+# Installed by install-services.sh, which sets WorkingDirectory to where the repo is.
+
+[Unit]
+Description=RPi Network GPIO Score Sensors
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/home/pi/rpi-networkgpio/sensorin
+ExecStart=/usr/bin/python3 main.py
+
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

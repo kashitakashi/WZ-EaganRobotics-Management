@@ -58,6 +58,38 @@ function Invoke-FPApi {
     finally { Exit-PodeLockable -Name 'FieldPiCall' }
 }
 
+# Saves a Pi, but only if it answers with this key. The same address again updates its name and key.
+# Returns @{ id } or @{ code; error }.
+function Add-FPPi {
+    param([string]$Name, [string]$Address, [int]$Port, [string]$Key, [int]$Tries = 1)
+    $new = [pscustomobject]@{ id = [guid]::NewGuid().ToString('N').Substring(0, 8); name = $Name; host = $Address; port = $Port; key = $Key }
+    $try = Invoke-FPApi -Pi $new -Path '/api/pins'
+    while ($try.error -and --$Tries -gt 0) {
+        Start-Sleep -Seconds 1
+        $try = Invoke-FPApi -Pi $new -Path '/api/pins'
+    }
+    if ($try.error) { return @{ code = $try.code; error = $try.error } }
+    Lock-PodeObject -Name 'FieldPiLock' -ScriptBlock {
+        $pis = @(Get-FPList)
+        $old = $pis | Where-Object { $_.host -eq $new.host -and [int]$_.port -eq $new.port } | Select-Object -First 1
+        if ($old) { $new.id = $old.id }
+        Save-FPList (@($pis | Where-Object { $_.id -ne $new.id }) + $new)
+    }
+    Write-WZLog "Field Pi '$Name' added at $($Address):$Port" -Source 'fieldpi'
+    return @{ id = $new.id }
+}
+
+# The newest install, see api/install-task.ps1. Cleared when the server starts.
+function Get-FPInstall {
+    $install = Get-PodeState -Name 'FieldPiInstall'
+    if ($install) { return $install }
+    return @{ state = 'none' }
+}
+function Set-FPInstall {
+    param([hashtable]$Value)
+    $null = Set-PodeState -Name 'FieldPiInstall' -Value $Value
+}
+
 # Changes restart services on the Pi, and a restarting button service counts as pressed.
 # Match state 0 (before a match) is the same number in Lite v1 and v2.
 function Test-FPMatchAllows {

@@ -5,15 +5,29 @@ or score sensors. The page is **Field > Field Pis** (`/fieldpi`).
 
 ## Add a Pi
 
-1. On the Pi, get [kashitakashi/rpi-networkgpio](https://github.com/kashitakashi/rpi-networkgpio) and run
-   `sudo ./install-services.sh`. It prints an address, port and manager key.
+1. Turn SSH on for the Pi and connect it to the field network. For a first install it also needs internet
+   access, unless its Python packages (Flask, requests, RPi.GPIO, gpiozero) are already there.
 2. Open **Field > E-Stops** and save the E-stop key in this browser. Changes need it.
-3. On **Field > Field Pis**, enter the Pi's address and its SSH username and password. The server logs in
-   once and reads the manager key itself. Or pick **Enter it myself** and type the key the installer printed.
+3. On **Field > Field Pis**, enter the Pi's address and its SSH username and password. The server logs in, installs
+   the services if they are missing, and reads the manager key.
+4. Choose the Pi's pins. A service runs once it has a pin, so the button service starts when you assign the first button.
+
+To install by hand instead, run `sudo ./install-services.sh` from rpi-networkgpio on the Pi, pick **Enter it myself**
+and type the key it prints.
+
+About the install:
+
+- The server copies the files in `pi/` to `/opt/rpi-networkgpio` on the Pi. No pins are assigned at first, because
+  driving a pin that has a button on it can damage the Pi.
+- If the Pi already runs `ledout`, `sensorin`, `estop` or `estop-buttons` from another folder, the page asks before it
+  replaces them. Lights and sensors then start with the standard pins; stop buttons have to be assigned again. The old
+  unit files stay in `/etc/systemd/system` as `<name>.service.before-fieldpi`.
+- It keeps going on the Pi if the connection drops. Its log is `/var/log/fieldpi-install.log` there.
+- It does not update a Pi that already has the services.
 
 About the SSH login:
 
-- The user needs sudo rights, because only root can read the key. The password is not saved or logged.
+- The user needs sudo rights, to install and because only root can read the key. The password is not saved or logged.
 - The page sends it to this server over plain HTTP, so only do this on the field network.
 - The server must run on Linux with `openssh-client` installed, and SSH must be on at port 22 on the Pi.
 - The first login trusts the Pi's SSH host key and keeps it in `data/fieldpi_known_hosts`. If the key
@@ -39,7 +53,8 @@ Everything that changes something needs the `X-EStop-Key` header.
 | Call | Does |
 | --- | --- |
 | `GET /api/fieldpi/list` | Lists the Pis, without their keys |
-| `POST /api/fieldpi/register` | Adds a Pi, after checking that it answers. Takes `name`, `host`, `port` and either `key` or `user` and `password` |
+| `POST /api/fieldpi/register` | Adds a Pi, after checking that it answers. Takes `name`, `host`, `port` and either `key` or `user` and `password`. 202 if it started an install |
+| `GET /api/fieldpi/install` | State of the newest install: `none`, `running`, `ok` or `failed` |
 | `POST /api/fieldpi/:id/remove` | Removes it from the list |
 | `GET /api/fieldpi/:id/pins` | Pins, jobs, service state and the last change's result |
 | `POST /api/fieldpi/:id/pins` | Applies pins. 409 if a match is on (repeat with `"force": true`), or someone else changed them |

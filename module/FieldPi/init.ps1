@@ -5,3 +5,7 @@
 New-PodeLockable -Name 'FieldPiLock'
 New-PodeLockable -Name 'FieldPiCall'
 New-PodeLockable -Name 'FieldPiLogin'    # one SSH login at a time, see FieldPi-Ssh.ps1
+
+# Installs the Pi services over SSH in the background, because that can take minutes
+$null = Set-PodeState -Name 'FieldPiInstall' -Value @{ state = 'none' }
+Add-PodeTask -Name 'FieldPiInstall' -FilePath './module/FieldPi/api/install-task.ps1'

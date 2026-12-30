@@ -12,6 +12,7 @@ $(Use-PodePartialView -Path 'shared/nav')
         <p>Choose what each GPIO pin does</p>
     </div>
     <p class="fk-msg" id="fpMsg" role="status"></p>
+    <pre class="fp-log" id="fpInstallLog" hidden></pre>
 
     <div class="card fk-section" id="fpPickCard" hidden>
         <div class="toolbar">

@@ -271,21 +271,58 @@
         el('fpUser').required = el('fpPassword').required = ssh;
         el('fpKey').required = !ssh;
         el('fpHowNote').textContent = ssh ?
-            'Run install-services.sh on the Pi first. The login is used once to read the key and is not saved.' :
+            'Installs the Pi services if they are missing. The login is used once and is not saved.' :
             'install-services.sh prints the address and key on the Pi. The key is also in manager/key.';
     }
+    // What the server wants confirmed before it goes on, by its reason code: title, text, button, field to set
+    var CONFIRM = {
+        hostkey: ['Is this a different Pi?', function (body) {
+            return body.host + ' now answers with a different SSH host key. That is normal if the Pi or its SD card was replaced. ' +
+                'If not, another device may be using its address, and it would get this password.';
+        }, 'Log in anyway', 'newHostKey'],
+        replace: ['Replace what runs on this Pi?', function (body, r) {
+            return r.error + '. Installing replaces that. Lights and sensors start with the standard pins, so any pins changed in the old ' +
+                'program are lost and can drive the wrong wire. Stop buttons have to be assigned again on this page.';
+        }, 'Replace', 'replace'],
+        match: ['A match is on', function (body, r) {
+            return r.error + '. Installing restarts the services on the Pi. If it has stop buttons, that can stop robots or abort the match.';
+        }, 'Install anyway', 'force']
+    };
     function addPi(body) {
         say(body.user ? 'Logging in to the Pi...' : 'Checking the Pi...');
         return api('POST', '/register', body).then(function (r) {
-            if (r.reason !== 'hostkey') { return r; }
-            return ask('Is this a different Pi?', [], body.host + ' now answers with a different SSH host key. That is normal if the ' +
-                'Pi or its SD card was replaced. If not, another device may be using its address, and it would get this password.',
-                'Log in anyway').then(function (yes) {
-                if (!yes) { return r; }
-                body.newHostKey = true;
-                return api('POST', '/register', body);
+            var c = CONFIRM[r.reason];
+            if (r.success || !c || body[c[3]]) { return r; }
+            return ask(c[0], [], c[1](body, r), c[2]).then(function (yes) {
+                if (!yes) { return { success: false, error: 'Cancelled, nothing was changed' }; }
+                body[c[3]] = true;
+                return addPi(body);
             });
         });
+    }
+
+    // Waits for the server's install on a Pi, also after this page was reloaded
+    function followInstall(misses) {
+        return api('GET', '/install').then(function (r) {
+            var state = r.success ? r.install.state : '';
+            if (state === 'ok') {
+                say('Installed and running on ' + r.install.host + '. Choose its pins below. The button service starts once a pin has a button.');
+                return loadList(r.install.id);
+            }
+            if (state === 'failed') {
+                say(r.install.message, true);
+                if (r.install.detail) { el('fpInstallLog').textContent = r.install.detail; el('fpInstallLog').hidden = false; }
+                return;
+            }
+            misses = state ? 0 : misses + 1;
+            if (state === 'none' || misses > 30) { say('The server restarted or stopped answering during the install. Add the Pi again.', true); return; }
+            if (state) { say('Installing the services on ' + r.install.host + '. This can take a few minutes.'); }
+            return new Promise(function (go) { setTimeout(go, 2000); }).then(function () { return followInstall(misses); });
+        });
+    }
+    function installing() {
+        el('fpAddBtn').disabled = true;
+        return followInstall(0).then(function () { el('fpAddBtn').disabled = false; });
     }
     el('fpHow').addEventListener('change', showHow);
     el('fpAdd').addEventListener('submit', function (e) {
@@ -298,16 +335,20 @@
             body.key = el('fpKey').value;
         }
         el('fpAddBtn').disabled = true;
+        el('fpInstallLog').hidden = true;
         addPi(body).then(function (r) {
             el('fpAddBtn').disabled = false;
             if (!r.success) { say(r.error, true); return; }
             el('fpAdd').reset();
             showHow();
+            if (r.installing) { installing(); return; }
             say('Added');
             loadList(r.id);
         });
     });
     showHow();
     el('fpKeyNote').textContent = getKey() ? '' : 'Changes need the E-stop key. Save it on the E-Stops page (Field menu) in this browser first.';
-    loadList();
+    loadList().then(function () {
+        return api('GET', '/install').then(function (r) { if (r.success && r.install.state === 'running') { installing(); } });
+    });
 })();
