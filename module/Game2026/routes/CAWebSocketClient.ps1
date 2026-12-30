@@ -62,14 +62,15 @@
                     if ($StackStateMiddle.mappings.stack_green -ne $greenWanted) {
                         Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/5/"+$greenWanted) -Method Post #get Green Pin ID
                     }
+                    #alliance ready lights: relay 1 is stack_red and relay 2 is stack_blue in the Pi firmware
                     if ($FieldteamStatus.R1 -and $FieldteamStatus.R2 -and $FieldteamStatus.R3) {
                         if ($StackStateMiddle.mappings.stack_red -notmatch "on") {
                             $StackStateMiddle.mappings.stack_Red = "on"
-                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/2/on") -Method Post #get red Pin ID
+                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/on") -Method Post #get red Pin ID
                         }
                     }else {
                         if ($StackStateMiddle.mappings.stack_red -notmatch "off") {
-                            $url = ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/2/off") 
+                            $url = ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/off") 
 
                             Invoke-RestMethod -uri $url -Method Post  #get red Pin ID
                         }
@@ -77,11 +78,11 @@
 
                     if ($FieldteamStatus.B1 -and $FieldteamStatus.B2 -and $FieldteamStatus.B3) {
                         if ($StackStateMiddle.mappings.stack_blue -notmatch "on") {
-                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/on") -Method Post  #get Blue Pin ID
+                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/2/on") -Method Post  #get Blue Pin ID
                         }
                     }else {
                         if ($StackStateMiddle.mappings.stack_blue -notmatch "off") {
-                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/1/off")  -Method Post #get blue Pin ID
+                            Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/2/off")  -Method Post #get blue Pin ID
                         }
                     }
                 }
