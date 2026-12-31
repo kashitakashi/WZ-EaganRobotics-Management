@@ -168,7 +168,7 @@ Load and start matches in the FMS as usual. With the FMS connected, the server d
 | Auto ends | The alliance with more auto fuel points is active in shifts 2 and 4, and the other in shifts 1 and 3. A tie is decided at random. |
 | Teleop | Sounds mark each shift change. Hub lights show the active alliance and blink for the last 3 seconds of a shift. |
 | Match ends | The end sound plays and the music changes to the In Between playlist. |
-| FMS returns to pre-match | The result is saved in `log/` and the score resets to zero. |
+| FMS returns to pre-match | The result is saved as `log/<match>.json` and the score resets to zero. If a match is played again, the earlier result is kept as `log/<match>_<time>.json`. |
 
 People still need to:
 
@@ -214,7 +214,7 @@ the current view as a text file, with passwords and API keys hidden.
 | --- | --- |
 | The server stops straight after the first start | This is expected. Edit `data/server.json` and start it again. |
 | The site only opens on the server itself | Set `server` to `*`, restart, and allow port 80 through the firewall. |
-| No teams, timer or match state | Check `FMS` and `FMSConnect`, make sure the FMS is running, then restart this server. |
+| No teams, timer or match state | Check `FMS` and `FMSConnect`, and make sure the FMS is running. The server connects again by itself within a few seconds. |
 | A page or menu link is missing | Its module, or one it needs, is off. Check **System > Modules** and restart. |
 | Music does not change | Check that Beefweb is reachable and every part has a playlist on **System > Player Setup**. |
 | No match sounds | Reload the Game Audio page and click it once. Reload it after every server restart too. |
@@ -231,6 +231,7 @@ If none of that helps, look in **System > Server Logs**.
 - [module/README.md](module/README.md): how modules load, and how to add one with pages and menu links.
 - [module/GameTemplate/README.md](module/GameTemplate/README.md): how to build next season's game module.
 - [module/System/readme.md](module/System/readme.md): server admin, logging and restart behavior.
+- [tests/README.md](tests/README.md): stress tests with a mock FMS, light controllers and music player.
 
 | Path | Contents |
 | --- | --- |

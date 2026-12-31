@@ -69,8 +69,8 @@ const arenaState = data.mode
 
     document.getElementById('redTFoulValue').innerText = redMajorFoul;
     document.getElementById('blueTFoulvalue').innerText = blueMajorFoul;
-    document.getElementById('blueTFoulScore').innerText = redMajorFoul * 5;
-    document.getElementById('redTFoulScore').innerText = blueMajorFoul *5;
+    document.getElementById('blueTFoulScore').innerText = redMajorFoul * 15;
+    document.getElementById('redTFoulScore').innerText = blueMajorFoul *15;
 
      document.getElementById('arenaState').innerText = arenaState;
     

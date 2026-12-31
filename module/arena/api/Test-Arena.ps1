@@ -2,6 +2,8 @@
     if ($webevent.method -eq "post") {
         Lock-PodeObject -Name "TestArenaLock" -ScriptBlock{
             $testState = Get-PodeState -Name "ArenaOverride"
+            #same lock as scoring, so this never writes back an old score
+            Lock-PodeObject -Name "points" -ScriptBlock {
             $currentPoints = Get-PodeState -Name "points"
             if($null -eq $testState){
                 $testState=@{"TestMode" = $false}
@@ -31,6 +33,7 @@
             Write-PodeJsonResponse $testState
             Set-PodeState -Name "ArenaOverride" -Value $testState
             set-podestate -name "points" -value $currentpoints
+            }
         }
 
     }else{

@@ -4,7 +4,8 @@
     if($null -eq $arenaStatus){
 
     }else{
-        $arena = $arenaStatus | ConvertFrom-Json
+        #raw JSON text from the FMS; until the first message it is still the empty table from init.ps1
+        $arena = if ($arenaStatus -is [string]) {$arenaStatus | ConvertFrom-Json} else {$arenaStatus}
     }
     $pointState = Get-PodeState -Name "points" 
     if ($null -eq $pointState){$pointState = @{ "RedAuto" = 0;"BlueAuto" = 0;"RedTele" = 0;"BlueTele" = 0;"RedEnd" = 0;"BlueEnd" = 0;"RedAutoL1" = 0;"RedTeleL1" = 0;
@@ -43,7 +44,8 @@
     }else {
         $responce.r3 = "0000"
     }
-    $timeing = ConvertFrom-Json (get-podestate -name "FMSArenatimer")
+    $timeing = get-podestate -name "FMSArenatimer"
+    if ($timeing -is [string]) {$timeing = ConvertFrom-Json $timeing}
     if($timeing.data.MatchState -eq 6){
         $responce.matchtimer = 160
     }else{

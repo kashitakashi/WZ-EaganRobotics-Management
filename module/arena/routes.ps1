@@ -16,8 +16,11 @@ Add-PodeRouteGroup -Path "/arena" -Routes {
     Add-PodeRoute -Method get -Path "/wstest" -ScriptBlock {Write-PodeViewResponse -Path "WSTestCode" -Folder "arena"}
 
     Add-PodeRoute -Method get -Path "/log" -scriptblock {Write-PodeDirectoryResponse -Path "./log"}
-    add-podeRoute -method get -Path "/log/:filename" -ScriptBlock{#need to debug on why this errors out
-        $filepath = "./log/"+$WebEvent.Parameters['filename']
+    add-podeRoute -method get -Path "/log/:filename" -ScriptBlock{
+        #a plain file name only: %2F in the address would otherwise reach files outside log/, such as the keys in data/
+        $filename = [string]$WebEvent.Parameters['filename']
+        if ($filename -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]*$') { Set-PodeResponseStatus -Code 404; return }
+        $filepath = "./log/"+$filename
         Write-PodejsonResponse -path $filepath
     }
 }

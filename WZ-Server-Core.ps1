@@ -30,6 +30,34 @@
         } catch { }
     }
 
+    # Background work that must not hold up the FMS client. Start-WZWork runs the Pode task
+    # $Name, or tells the copy that is already running to go round once more. The task loops on
+    # Test-WZWork, so any number of requests while it is busy become one more pass.
+    function Start-WZWork([string] $Name) {
+        Enter-PodeLockable -Name 'WZWorkLock'
+        try {
+            $work = Get-PodeState -Name 'WZWork'
+            $work["$Name.wanted"] = $true
+            if ($work["$Name.running"]) { return }
+            $work["$Name.running"] = $true
+            try { Invoke-PodeTask -Name $Name | Out-Null }
+            catch {
+                $work["$Name.running"] = $false
+                Write-WZLog "Task $Name did not start: $($_.Exception.Message)" -Level Error
+            }
+        } finally { Exit-PodeLockable -Name 'WZWorkLock' }
+    }
+    function Test-WZWork([string] $Name) {
+        Enter-PodeLockable -Name 'WZWorkLock'
+        try {
+            $work = Get-PodeState -Name 'WZWork'
+            $go = [bool]$work["$Name.wanted"]
+            $work["$Name.wanted"] = $false
+            if (-not $go) { $work["$Name.running"] = $false }
+            return $go
+        } finally { Exit-PodeLockable -Name 'WZWorkLock' }
+    }
+
     # attach to port 80 for http, and port 443 for https
     # data/server.json is read again here, not only in server.ps1, so a reload in place
     # (Restart on /system without start-server.ps1) uses what the Server Config page saved.
@@ -92,7 +120,15 @@
     }
     Write-Debug "init Pode State and Lock Tables"
     #init the podestate and lock table
-    Restore-PodeState -Path "./data/state.json"
+    # A state file that cannot be read is moved aside: it must never keep the server from starting
+    try { Restore-PodeState -Path "./data/state.json" }
+    catch {
+        $wzBadState = "./data/state.bad-$(Get-Date -Format 'yyyyMMdd-HHmmss').json"
+        Write-WZLog "data/state.json could not be read, starting without it (moved to $wzBadState): $($_.Exception.Message)" -Level Error
+        Move-Item -Path "./data/state.json" -Destination $wzBadState -Force -ErrorAction SilentlyContinue
+    }
+    New-PodeLockable -Name 'WZWorkLock'
+    Set-PodeState -Name 'WZWork' -Value @{} | Out-Null   # never keep what state.json says is running
 
 
     set-podestate -Name "Nexuslink" |Out-Null
@@ -163,8 +199,38 @@
     $WSURL = "ws://" + $FMSAddress +":8080/match_play/websocket"
     if($serverSettings.FMSConnect){
         Write-Debug "Starting WebSocket"
+        # A reload in place keeps Pode's closed WebSocket client from before, which can never
+        # connect again, so start with a new one
+        $PodeContext.Server.WebSockets.Consumer = $null
+        $PodeContext.Server.WebSockets.Connections = @{}
+        # One thread, so messages are handled in the order the FMS sent them.
+        # Set-PodeWebSocketConcurrency -Maximum 1 would still start two.
+        $PodeContext.Threads.WebSockets = 1
+        # The slow parts of that work, started with Start-WZWork. Enough threads for each to wait on its own device.
+        Set-PodeTaskConcurrency -Maximum 4
+        Add-PodeTask -Name 'WZStationLights' -FilePath "./module/Game2026/tasks/StationLights.ps1"
+        Add-PodeTask -Name 'WZHubLights' -FilePath "./module/Game2026/tasks/HubLights.ps1"
+        Add-PodeTask -Name 'WZMusicChange' -FilePath "./module/Game2026/tasks/MusicChange.ps1"
         try {Connect-PodeWebSocket -Url $WSURL -Name "CA" -FilePath "./module/Game2026/routes/CAWebSocketClient.ps1"}
-        catch {Write-WZLog "Websocket to FMS Software failed check connection and reset server if FMS is up: $($_.Exception.Message)" -Level Error -Source 'fms'}
+        catch {Write-WZLog "Websocket to FMS Software failed, trying again every 5 seconds: $($_.Exception.Message)" -Level Error -Source 'fms'}
+        # Connect again whenever the FMS restarts, or was not running yet when this server started
+        Add-PodeTimer -Name 'WZFmsReconnect' -Interval 5 -ArgumentList $WSURL -ScriptBlock {
+            param($url)
+            # Pode has no public way to ask whether a WebSocket is still open
+            $socket = $PodeContext.Server.WebSockets.Consumer.GetWebSocket('CA')
+            if ($socket.IsConnected) { return }
+            $uri = [uri]$url
+            $tcp = [System.Net.Sockets.TcpClient]::new()
+            try { if (-not $tcp.ConnectAsync($uri.Host, $uri.Port).Wait(2000)) { return } }   # still down
+            catch { return }
+            finally { $tcp.Dispose() }
+            try {
+                if (Test-PodeWebSocket -Name 'CA') { Remove-PodeWebSocket -Name 'CA' }
+                Connect-PodeWebSocket -Url $url -Name 'CA' -FilePath './module/Game2026/routes/CAWebSocketClient.ps1'
+                Write-WZLog "Connected to the FMS at $($uri.Host)" -Source 'fms'
+            }
+            catch { Write-WZLog "The FMS at $($uri.Host) refused the connection: $($_.Exception.Message)" -Level Warning -Source 'fms' }
+        }
     }else{write-debug "Setting for Websocket is disabled skipping WS connection"}
 
     Add-PodeRoute -Method get -Path "/" -ScriptBlock{Write-PodeViewResponse -Path "index"}
