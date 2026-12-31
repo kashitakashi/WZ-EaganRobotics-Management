@@ -3,7 +3,7 @@
     "license":  "open",
     "name":  "EaganRoboticsMangementServer",
     "scripts":  {
-                    "test":  "invoke-pester ./tests/*.ps1",
+                    "test":  "pwsh ./tests/run.ps1",
                     "install":  "yarn install --force --ignore-scripts --modules-folder pode_modules",
                     "build":  "psake",
                     "start":  "./server.ps1"

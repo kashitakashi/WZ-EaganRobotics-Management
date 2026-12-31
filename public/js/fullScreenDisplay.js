@@ -30,11 +30,11 @@ async function updateTagFromJson() {
     const BlueAutoL1 = data.BlueAutoL1;
 
     const RedTeleL1 = data.RedTeleL1;
-    const BlueTeleL1 = data.RedTeleL1;
+    const BlueTeleL1 = data.BlueTeleL1;
     const RedTeleL2 = data.RedTeleL2;
-    const BlueTeleL2 = data.RedTeleL2;
+    const BlueTeleL2 = data.BlueTeleL2;
     const RedTeleL3 = data.RedTeleL3;
-    const BlueTeleL3 = data.RedTeleL3;
+    const BlueTeleL3 = data.BlueTeleL3;
 
     const RedMinorFoul = data.RedMinorFoul;
     const RedMajorFoul = data.RedMajorFoul;
@@ -87,8 +87,9 @@ async function updateTagFromJson() {
     document.getElementById('RedTeleopTower').innerText = (RedTeleL1 *10)+ (RedTeleL2*20) +(RedTeleL3 * 30);
     document.getElementById('BlueTeleopTower').innerText =(BlueTeleL1*10) + (BlueTeleL2*20)+(BlueTeleL3*30);
 
-    document.getElementById('RedFoulPoint').innerText = (RedMinorFoul*5)+(RedMajorFoul*15);
-    document.getElementById('BlueFoulPoint').innerText =(BlueMinorFoul*5)+(BlueMajorFoul*15);
+    // fouls count for the other alliance, as in the total above
+    document.getElementById('RedFoulPoint').innerText = (BlueMinorFoul*5)+(BlueMajorFoul*15);
+    document.getElementById('BlueFoulPoint').innerText =(RedMinorFoul*5)+(RedMajorFoul*15);
 
 // 4.5 check if match ID is 0 if it is then rename Practice to Test
     let Topstring = "ERROR In MatchID Check"
@@ -118,7 +119,7 @@ async function shifttimers(){
     let Shift3Hub = data.shift3;
     let Shift4Hub = data.shift4;
 
-    if(CurrntShift == "Auto"){
+    if(CurrntShift == "Auto" || CurrntShift == "Teleop"){ // both hubs count in auto and in the transition
         document.getElementById('BlueArrowContainer').style.visibility = 'visible';
         document.getElementById('RedArrowContainer').style.visibility = 'visible';
    

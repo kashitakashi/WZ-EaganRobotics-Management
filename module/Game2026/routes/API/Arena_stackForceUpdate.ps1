@@ -13,6 +13,7 @@
 
         $shifttiming = get-podestate -Name "Shifttiming"
         if (!(($time.MatchState -ge 3) -and ($time.MatchState -le 5))) {
+            $gameSec = -1 #the clock still reads the end of the match, which would turn both hubs on again below
             if($StackStateMiddle.mappings.hub_red  -notmatch "off"){
                 Invoke-RestMethod -uri ("http://"+$StackConfigData.MiddleStack+":"+$StackConfigData.MiddleStackPort +"/set/7/off") -Method Post
                 Write-host "Red hubs off for non ops"
